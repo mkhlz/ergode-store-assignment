@@ -14,6 +14,9 @@ const product = z.object({
   stock: z.number().int().min(0).max(100_000),
   imageUrl: z.string().max(500).regex(/^(\/images\/[\w.-]+|https:\/\/\S+)$/, 'use an https link or /images/ file'),
   active: z.boolean(),
+  mrpPaise: z.number().int().positive().max(100_000_000).nullable().default(null),
+}).refine((p) => p.mrpPaise === null || p.mrpPaise > p.pricePaise, {
+  path: ['mrpPaise'], message: 'must be higher than the price, or empty',
 });
 const discount = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, 'use 3 to 20 letters or digits'),
@@ -75,9 +78,9 @@ export function adminRoutes(db: Db) {
   router.post('/products', async (req, res) => {
     const p = parse(product, req.body);
     const [row] = await db.query(
-      `INSERT INTO products (name, description, category, price_paise, stock, image_url, active)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${PRODUCT_FIELDS}`,
-      [p.name, p.description, p.category, p.pricePaise, p.stock, p.imageUrl, p.active],
+      `INSERT INTO products (name, description, category, price_paise, stock, image_url, active, mrp_paise)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING ${PRODUCT_FIELDS}`,
+      [p.name, p.description, p.category, p.pricePaise, p.stock, p.imageUrl, p.active, p.mrpPaise],
     );
     res.status(201).json({ product: row });
   });
@@ -87,8 +90,8 @@ export function adminRoutes(db: Db) {
     const p = parse(product, req.body);
     const [row] = await db.query(
       `UPDATE products SET name = $2, description = $3, category = $4, price_paise = $5, stock = $6,
-         image_url = $7, active = $8 WHERE id = $1 RETURNING ${PRODUCT_FIELDS}`,
-      [parse(id, req.params.id), p.name, p.description, p.category, p.pricePaise, p.stock, p.imageUrl, p.active],
+         image_url = $7, active = $8, mrp_paise = $9 WHERE id = $1 RETURNING ${PRODUCT_FIELDS}`,
+      [parse(id, req.params.id), p.name, p.description, p.category, p.pricePaise, p.stock, p.imageUrl, p.active, p.mrpPaise],
     );
     if (!row) throw new HttpError(404, 'Product not found');
     res.json({ product: row });

@@ -161,6 +161,10 @@ test('admin manages products; a deactivated one leaves the shop and cannot be bo
   assert.equal(created.status, 201);
   const { id } = created.body.product;
   assert.equal((await boss('POST', '/admin/products', { ...input, pricePaise: -5 })).status, 400);
+  const listed = await boss('PUT', `/admin/products/${id}`, { ...input, mrpPaise: 200, rating: 5 });
+  assert.equal(listed.body.product.mrpPaise, 200);
+  assert.equal(listed.body.product.rating, null, 'ratings cannot be set through the API');
+  assert.equal((await boss('PUT', `/admin/products/${id}`, { ...input, mrpPaise: 100 })).status, 400);
   await boss('PUT', `/admin/products/${id}`, { ...input, active: false });
   assert.equal((await boss('GET', `/products/${id}`)).status, 404);
   const buyer = await customer();

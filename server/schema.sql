@@ -22,7 +22,12 @@ CREATE TABLE IF NOT EXISTS products (
   price_paise INTEGER NOT NULL CHECK (price_paise > 0),
   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
   image_url TEXT NOT NULL,
-  active BOOLEAN NOT NULL DEFAULT TRUE
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  -- Optional list price, shown crossed out. Never used to work out what a customer pays.
+  mrp_paise INTEGER CHECK (mrp_paise > price_paise),
+  -- Sample figures from the seed data; the store has no way to leave a review.
+  rating NUMERIC(2, 1) CHECK (rating BETWEEN 0 AND 5),
+  review_count INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS discount_codes (

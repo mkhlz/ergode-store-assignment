@@ -2,6 +2,7 @@ export type User = { id: number; name: string; email: string; role: 'customer' |
 export type Product = {
   id: number; name: string; description: string; category: string;
   pricePaise: number; stock: number; imageUrl: string; active: boolean;
+  mrpPaise: number | null; rating: number | null; reviewCount: number;
 };
 export type Order = {
   id: number; status: string; createdAt: string; email: string;
@@ -25,4 +26,4 @@ export async function api<T = any>(path: string, method = 'GET', body?: unknown)
 }
 
 export const rupees = (paise: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(paise / 100);
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', trailingZeroDisplay: 'stripIfInteger' }).format(paise / 100);

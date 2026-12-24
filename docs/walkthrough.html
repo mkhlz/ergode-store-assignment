@@ -104,7 +104,7 @@
   <div class="scroll"><table>
     <tr><th>Requirement</th><th>In the app</th><th>In the code</th></tr>
     <tr><td>Products with images, descriptions, prices, categories</td><td>Shop page</td><td><code>web/src/pages/Shop.tsx</code>, <code>server/seed.ts</code></td></tr>
-    <tr><td>Search, category filter, details page</td><td>Search box, category buttons, product page</td><td><code>server/routes/catalog.ts</code></td></tr>
+    <tr><td>Search, category filter, details page</td><td>Search box, department menu and filters, product page</td><td><code>server/routes/catalog.ts</code></td></tr>
     <tr><td>Cart with quantities and correct totals</td><td>Cart page</td><td><code>web/src/store.tsx</code>, <code>server/pricing.ts</code></td></tr>
     <tr><td>Checkout validates customer details</td><td>Delivery details form</td><td><code>server/routes/orders.ts</code> (Zod rules)</td></tr>
     <tr><td>Checkout creates an order record</td><td>Place order</td><td><code>placeOrder</code> in <code>server/orders.ts</code></td></tr>
@@ -176,6 +176,7 @@
       <li>Unpaid online orders hold their stock until an admin cancels them.</li>
       <li>Tested on the embedded database only; no automated browser tests.</li>
       <li>No email, password reset, pagination or image upload.</li>
+      <li>Ratings, review counts, list prices and delivery times are sample text; customers cannot leave reviews.</li>
     </ul>
   </div>
 </section>

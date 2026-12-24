@@ -4,7 +4,8 @@ import type { Db } from '../db.ts';
 import { HttpError, id, parse } from '../http.ts';
 
 export const PRODUCT_FIELDS =
-  'id, name, description, category, price_paise AS "pricePaise", stock, image_url AS "imageUrl", active';
+  `id, name, description, category, price_paise AS "pricePaise", stock, image_url AS "imageUrl", active,
+   mrp_paise AS "mrpPaise", rating::float8 AS rating, review_count AS "reviewCount"`;
 
 const search = z.object({ q: z.string().max(100).default(''), category: z.string().max(60).default('') });
 
@@ -18,7 +19,7 @@ export function catalogRoutes(db: Db) {
     const products = await db.query(
       `SELECT ${PRODUCT_FIELDS} FROM products
        WHERE active AND (name ILIKE $1 OR description ILIKE $1) AND ($2 = '' OR category = $2)
-       ORDER BY name`,
+       ORDER BY price_paise DESC, id`,
       [pattern, category],
     );
     const categories = await db.query('SELECT DISTINCT category FROM products WHERE active ORDER BY category');

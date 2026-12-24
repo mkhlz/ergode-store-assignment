@@ -79,17 +79,21 @@ npm run typecheck
 | ![Admin orders](docs/screenshots/4-admin-orders.jpg) | ![Admin products](docs/screenshots/5-admin-products.jpg) |
 | ![Admin discounts](docs/screenshots/7-admin-discounts.jpg) | ![Mobile](docs/screenshots/6-mobile.jpg) |
 
-Product photos are public domain or CC0: see [docs/PHOTO-CREDITS.md](docs/PHOTO-CREDITS.md).
+Six product photos are public domain or CC0 and six are AI-generated: see [docs/PHOTO-CREDITS.md](docs/PHOTO-CREDITS.md).
 
 ## AI tools used
 
 Claude Code (Anthropic). It chose and set up the stack, wrote the application code, tests and
-documentation, picked and cropped the sample photos, ran the tests, and checked the shopping and admin journeys in a browser.
+documentation, picked and cropped the CC0 sample photos, ran the tests, and checked the shopping and admin journeys in a browser.
+It also drafted several page designs; I chose the marketplace layout used here. Six product photos were made with a
+Google image generator (according to the files' own metadata).
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, and below for what is not done.
 
 ## Known limitations
 
+- Star ratings, review counts and crossed-out list prices are made-up sample data. Customers cannot leave reviews.
+  "Delivery tomorrow" and "delivering to Mumbai" are fixed text; there is no delivery-date or location service.
 - Razorpay payment is tested with a stand-in gateway only, not against Razorpay itself. No refunds or webhooks;
   unpaid online orders hold stock until an admin cancels them.
 - No email verification, password reset or order emails.

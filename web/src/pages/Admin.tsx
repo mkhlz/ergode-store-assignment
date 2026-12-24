@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, rupees, type Product } from '../api.ts';
 import { OrderCard, useOrders } from './Orders.tsx';
 
-const EMPTY = { name: '', description: '', category: '', price: '', stock: '0', imageUrl: '/images/lamp.jpg', active: true };
+const EMPTY = { name: '', description: '', category: '', price: '', mrp: '', stock: '0', imageUrl: '/images/lamp.jpg', active: true };
 
 function Products() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -16,7 +16,7 @@ function Products() {
   function edit(p?: Product) {
     setError('');
     setEditing(p?.id);
-    setForm(p ? { ...p, price: (p.pricePaise / 100).toFixed(2), stock: String(p.stock) } : EMPTY);
+    setForm(p ? { ...p, price: (p.pricePaise / 100).toFixed(2), mrp: p.mrpPaise ? (p.mrpPaise / 100).toFixed(2) : '', stock: String(p.stock) } : EMPTY);
   }
 
   async function save(body: object, id?: number) {
@@ -32,14 +32,14 @@ function Products() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const { price, stock, ...rest } = form;
-    save({ ...rest, pricePaise: Math.round(Number(price) * 100), stock: Number(stock) }, editing);
+    const { price, mrp, stock, ...rest } = form;
+    save({ ...rest, pricePaise: Math.round(Number(price) * 100), mrpPaise: mrp ? Math.round(Number(mrp) * 100) : null, stock: Number(stock) }, editing);
   }
 
-  const input = (key: 'name' | 'description' | 'category' | 'price' | 'stock' | 'imageUrl', label: string, type = 'text') => (
+  const input = (key: 'name' | 'description' | 'category' | 'price' | 'mrp' | 'stock' | 'imageUrl', label: string, type = 'text') => (
     <label>
       {label}
-      <input type={type} required min={type === 'number' ? 0 : undefined} step={key === 'price' ? '0.01' : undefined}
+      <input type={type} required={key !== 'mrp'} min={type === 'number' ? 0 : undefined} step={key === 'price' || key === 'mrp' ? '0.01' : undefined}
         value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
     </label>
   );
@@ -74,12 +74,13 @@ function Products() {
         {input('description', 'Description')}
         {input('category', 'Category')}
         {input('price', 'Price (₹)', 'number')}
+        {input('mrp', 'List price (₹, optional, shown crossed out)', 'number')}
         {input('stock', 'Stock', 'number')}
         {input('imageUrl', 'Image (https link or /images/ file)')}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="row">
           <button type="submit">{editing ? 'Save changes' : 'Add product'}</button>
-          {editing && <button type="button" onClick={() => edit()}>Cancel</button>}
+          {editing && <button type="button" className="secondary" onClick={() => edit()}>Cancel</button>}
         </div>
       </form>
     </>
@@ -109,7 +110,7 @@ function ManageOrders() {
           <div className="row">
             {order.nextStatus.filter((status) => status === 'cancelled' || order.paymentMethod === 'cod'
               || order.paymentStatus === 'paid').map((status) => (
-              <button key={status} onClick={() => move(order.id, status)}>Mark {status}</button>
+              <button key={status} className={status === 'cancelled' ? 'secondary' : undefined} onClick={() => move(order.id, status)}>Mark {status}</button>
             ))}
           </div>
         </OrderCard>

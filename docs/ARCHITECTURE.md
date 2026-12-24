@@ -39,6 +39,7 @@ discount_codes 1──* orders
 ```
 
 `order_items` copies the product name and price, so editing a product does not rewrite past orders.
+`products.mrp_paise` is an optional list price for display only; totals always use `price_paise`.
 `orders` is unique on `(user_id, request_id)`.
 
 ## Decisions that matter
