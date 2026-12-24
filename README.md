@@ -64,7 +64,7 @@ To start again locally, stop the server and delete `./data`.
 ## Checks
 
 ```
-npm test            # 18 API and pricing tests on an in-memory database
+npm test            # 20 API and pricing tests on an in-memory database
 npm run typecheck
 ```
 
@@ -123,5 +123,6 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, and below for w
 
 - Prices are in rupees and include tax; delivery is free. Cash on delivery is the default payment.
 - Signing in is required to check out, so that order history is private to the customer.
-- A cart holds at most 20 of one product and lives in the browser.
+- A cart holds at most 20 of one product and lives in the browser. The server enforces the same limit.
+- One order can be worth at most ₹1 crore.
 - Orders can be cancelled by an admin until they are shipped, which returns the stock.

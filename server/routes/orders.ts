@@ -7,10 +7,17 @@ import { findDiscount, listOrders, placeOrder } from '../orders.ts';
 import { confirmPayment, startPayment, type Gateway } from '../payments.ts';
 import { priceOrder } from '../pricing.ts';
 
+const MAX_PER_PRODUCT = 20;
 const items = z
-  .array(z.object({ productId: id, quantity: z.number().int().min(1).max(20) }))
+  .array(z.object({ productId: id, quantity: z.number().int().min(1).max(MAX_PER_PRODUCT) }))
   .min(1, 'your cart is empty')
-  .max(50);
+  .max(50)
+  // One product split over several lines must not get past the limit.
+  .refine((lines) => {
+    const totals = new Map<number, number>();
+    for (const { productId, quantity } of lines) totals.set(productId, (totals.get(productId) ?? 0) + quantity);
+    return Math.max(...totals.values()) <= MAX_PER_PRODUCT;
+  }, `at most ${MAX_PER_PRODUCT} of one product`);
 
 // Unknown fields such as a price or total are dropped by the schema.
 const checkout = z.object({

@@ -57,6 +57,12 @@ export function Cart() {
   // Typed in the box but not applied yet.
   const codeWaiting = code.trim() !== '' && code.trim().toUpperCase() !== discount?.code;
 
+  function removeCode() {
+    setCode('');
+    setDiscount(undefined);
+    setError('');
+  }
+
   async function applyCode() {
     setError('');
     setDiscount(undefined);
@@ -149,13 +155,16 @@ export function Cart() {
         <aside className="panel summary">
           <h2>Order summary</h2>
           <p><span>Subtotal</span><span>{rupees(subtotal)}</span></p>
-          {discount && <p className="success"><span>Discount ({discount.code})</span><span>−{rupees(discount.discount)}</span></p>}
+          {discount && <p className="success">
+            <span>Discount ({discount.code}) <button type="button" className="link" aria-label={`Remove discount ${discount.code}`} onClick={removeCode}>Remove</button></span>
+            <span>−{rupees(discount.discount)}</span>
+          </p>}
           <p><span>Delivery</span><span>Free</span></p>
           <p className="total"><span>Total</span><span>{rupees(total)}</span></p>
           {user && (
             <>
               <div className="row">
-                <input aria-label="Discount code" value={code} onChange={(e) => setCode(e.target.value)}
+                <input aria-label="Discount code" value={code} onChange={(e) => (e.target.value.trim() ? setCode(e.target.value) : removeCode())}
                   placeholder="Discount code" />
                 <button type="button" className="secondary" onClick={applyCode} disabled={!code.trim()}>Apply</button>
               </div>

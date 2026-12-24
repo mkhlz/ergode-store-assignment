@@ -1,4 +1,7 @@
 // The only place where money is calculated. Inputs come from the database, never the browser.
+/** The largest order accepted, 1 crore rupees. It keeps every saved amount inside PostgreSQL's integer range. */
+export const MAX_ORDER_PAISE = 1_000_000_000;
+
 export type Line = { unitPricePaise: number; quantity: number };
 
 export function priceOrder(lines: Line[], discountPercent = 0) {

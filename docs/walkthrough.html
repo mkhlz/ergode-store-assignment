@@ -135,7 +135,7 @@ npm start</pre>
   <h3>4. Check out</h3>
   <p>In the cart, change a quantity and watch the total. Create an account, fill in the address, type <code>WELCOME10</code> and apply it. Then try a phone number that is too short, to show the validation. Place the order.</p>
   
-  <figure class="wide"><div class="shot"><img src="screenshots/2-checkout.jpg" alt="Cart with delivery details and order summary" loading="lazy" width="1280" height="900"><i style="left:53.55%;top:28.08%">1</i><i style="left:2.67%;top:52.55%">2</i><i style="left:75.48%;top:30.81%">3</i><i style="left:75.48%;top:37.28%">4</i><i style="left:75.48%;top:48.57%">5</i></div><figcaption>Cart and checkout: 1,299 + 2 x 349 = 1,997, less 10% = 1,797.30</figcaption><ol class="key"><li>Quantity updates the totals at once</li><li>Details are checked here and again on the server</li><li>Discount worked out by the server</li><li>Total</li><li>If a price changed meanwhile, the order is refused and the new total is shown</li></ol></figure>
+  <figure class="wide"><div class="shot"><img src="screenshots/2-checkout.jpg" alt="Cart with delivery details and order summary" loading="lazy" width="1280" height="900"><i style="left:53.55%;top:28.08%">1</i><i style="left:2.67%;top:52.55%">2</i><i style="left:75.48%;top:31.50%">3</i><i style="left:75.48%;top:39.45%">4</i><i style="left:75.48%;top:50.74%">5</i></div><figcaption>Cart and checkout: 1,299 + 2 x 349 = 1,997, less 10% = 1,797.30</figcaption><ol class="key"><li>Quantity updates the totals at once</li><li>Details are checked here and again on the server</li><li>Discount worked out by the server</li><li>Total</li><li>If a price changed meanwhile, the order is refused and the new total is shown</li></ol></figure>
 
   <h3>5. Follow the order</h3>
   <figure class="wide"><div class="shot"><img src="screenshots/3-order.jpg" alt="Order with a status timeline" loading="lazy" width="1280" height="900"><i style="left:20.31%;top:23.24%">1</i><i style="left:28.01%;top:31.59%">2</i><i style="left:21.89%;top:36.86%">3</i><i style="left:21.89%;top:49.23%">4</i><i style="left:21.89%;top:57.16%">5</i></div><figcaption>My orders</figcaption><ol class="key"><li>Confirmation</li><li>Current status</li><li>Timeline with the time of each step</li><li>The discount is saved with the order</li><li>Delivery details</li></ol></figure>
@@ -183,7 +183,7 @@ npm start</pre>
    RETURNING id, name, price_paise`,
   [productId, quantity],
 );</pre>
-  <p>All money is calculated in one small function, in whole paise (<code>server/pricing.ts:4</code>):</p>
+  <p>All money is calculated in one small function, in whole paise (<code>server/pricing.ts:7</code>):</p>
   <pre class="wide code">export function priceOrder(lines: Line[], discountPercent = 0) {
   const subtotal = lines.reduce((sum, line) =&gt; sum + line.unitPricePaise * line.quantity, 0);
   const discount = Math.floor((subtotal * discountPercent) / 100);
@@ -203,12 +203,13 @@ npm start</pre>
   <h2>What the browser cannot do</h2>
   <div class="scroll wide refs"><table>
     <tr><th>Attempt</th><th>Result</th><th>Where</th></tr>
-    <tr><td>Send a lower price or total</td><td>Unknown fields are dropped. Prices come from the database.</td><td><code>server/routes/orders.ts:16</code></td></tr>
-    <tr><td>Order 0, -1, 1.5 or 1000 items</td><td>400, nothing saved</td><td><code>server/routes/orders.ts:11</code></td></tr>
+    <tr><td>Send a lower price or total</td><td>Unknown fields are dropped. Prices come from the database.</td><td><code>server/routes/orders.ts:23</code></td></tr>
+    <tr><td>Order 0, -1, 1.5 or 1000 items</td><td>400, nothing saved</td><td><code>server/routes/orders.ts:12</code></td></tr>
+    <tr><td>Split one product over lines to pass the limit of 20</td><td>400, the lines are added up first</td><td><code>server/routes/orders.ts:15</code></td></tr>
     <tr><td>Order an unknown or deactivated product</td><td>409, nothing saved</td><td><code>server/orders.ts:56</code></td></tr>
     <tr><td>Open admin routes</td><td>401 signed out, 403 for customers</td><td><code>server/routes/admin.ts:34</code></td></tr>
     <tr><td>Register as an admin</td><td>The role in the request is ignored</td><td><code>server/routes/account.ts:33</code></td></tr>
-    <tr><td>See or pay another person's order</td><td>The user id is part of each query</td><td><code>server/orders.ts:122</code></td></tr>
+    <tr><td>See or pay another person's order</td><td>The user id is part of each query</td><td><code>server/orders.ts:123</code></td></tr>
     <tr><td>Guess passwords</td><td>30 attempts in 15 minutes, then blocked</td><td><code>server/routes/account.ts:19</code></td></tr>
     <tr><td>Submit a form from another site</td><td>SameSite cookie, and only JSON is accepted</td><td><code>server/app.ts:36</code></td></tr>
   </table></div>
@@ -227,7 +228,7 @@ npm start</pre>
     <tr><td>Products with images, descriptions, prices, categories</td><td>Shop, product page</td><td><code>web/src/pages/Shop.tsx:45</code></td></tr>
     <tr><td>Search, category filter, details page</td><td>Header, filters, product page</td><td><code>server/routes/catalog.ts:15</code></td></tr>
     <tr><td>Cart with quantities and correct totals</td><td>Cart</td><td><code>web/src/store.tsx:39</code></td></tr>
-    <tr><td>Checkout validates customer details</td><td>Delivery details</td><td><code>server/routes/orders.ts:22</code></td></tr>
+    <tr><td>Checkout validates customer details</td><td>Delivery details</td><td><code>server/routes/orders.ts:29</code></td></tr>
     <tr><td>Checkout creates an order with its lines</td><td>Place order</td><td><code>server/orders.ts:33</code></td></tr>
     <tr><td>Order history and status</td><td>My orders</td><td><code>web/src/pages/Orders.tsx:70</code></td></tr>
     <tr><td>Admin creates, edits, deactivates products and manages orders</td><td>Admin</td><td><code>server/routes/admin.ts:31</code></td></tr>
@@ -244,14 +245,14 @@ npm start</pre>
   <h2>Code tour</h2>
   <p>Read the files in this order. It follows one order from the button to the database.</p>
   <ol>
-    <li><code>web/src/pages/Cart.tsx:70</code>: what the browser sends.</li>
+    <li><code>web/src/pages/Cart.tsx:76</code>: what the browser sends.</li>
     <li><code>server/app.ts:14</code>: headers, JSON only, routes, errors.</li>
-    <li><code>server/routes/orders.ts:54</code>: sign-in and validation.</li>
+    <li><code>server/routes/orders.ts:61</code>: sign-in and validation.</li>
     <li><code>server/orders.ts:33</code>: the transaction.</li>
-    <li><code>server/pricing.ts:4</code>: the arithmetic.</li>
-    <li><code>server/orders.ts:95</code>: status rules and returning stock.</li>
+    <li><code>server/pricing.ts:7</code>: the arithmetic.</li>
+    <li><code>server/orders.ts:96</code>: status rules and returning stock.</li>
     <li><code>server/auth.ts:82</code>: who may do what.</li>
-    <li><code>test/api.test.ts:60</code>: 18 tests that prove the rules above.</li>
+    <li><code>test/api.test.ts:60</code>: 20 tests that prove the rules above.</li>
   </ol>
 </section>
 
@@ -265,7 +266,7 @@ npm run dev:web     # screens, on http://localhost:5173</pre>
     <tr><td>Add "Name A to Z" sorting</td><td class="how">In <code>web/src/pages/Shop.tsx:66</code> add <code>name: (a, b) =&gt; a.name.localeCompare(b.name),</code> then add <code>&lt;option value="name"&gt;Name A to Z&lt;/option&gt;</code> at <code>web/src/pages/Shop.tsx:165</code>.</td></tr>
     <tr><td>Alert at 15 left, not 5</td><td class="how">Change <code>server/routes/admin.ts:28</code>. Refresh admin: headphones and lamp join the alert.</td></tr>
     <tr><td>Allow cancelling a shipped order</td><td class="how">At <code>server/orders.ts:18</code> use <code>['delivered', 'cancelled']</code>. The admin button appears by itself and stock still comes back.</td></tr>
-    <tr><td>At most 10 of one product</td><td class="how">Change 20 to 10 at <code>server/routes/orders.ts:11</code> and <code>web/src/store.tsx:7</code>. One test orders 20 and now fails, which shows the tests are watching. Change its 20 to 10.</td></tr>
+    <tr><td>At most 10 of one product</td><td class="how">Change 20 to 10 at <code>server/routes/orders.ts:10</code> and <code>web/src/store.tsx:7</code>. One test orders 20 and now fails, which shows the tests are watching. Change its 20 to 10.</td></tr>
   </table></div>
   <p>Then check it, and build again for the normal server:</p>
   <pre>npm test

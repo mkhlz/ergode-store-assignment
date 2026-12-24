@@ -1,6 +1,6 @@
 import type { Db, Queryable } from './db.ts';
 import { HttpError } from './http.ts';
-import { priceOrder } from './pricing.ts';
+import { MAX_ORDER_PAISE, priceOrder } from './pricing.ts';
 
 export type Checkout = {
   requestId: string;
@@ -58,6 +58,7 @@ export async function placeOrder(db: Db, userId: number, checkout: Checkout): Pr
       }
 
       const subtotal = priceOrder(lines).subtotal;
+      if (subtotal > MAX_ORDER_PAISE) throw new HttpError(400, 'This order is too large. The limit is ₹1 crore per order');
       const discount = checkout.discountCode ? await findDiscount(q, checkout.discountCode, subtotal) : undefined;
       const price = priceOrder(lines, discount?.percent);
 

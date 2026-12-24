@@ -37,7 +37,7 @@ export function adminRoutes(db: Db) {
     const [totals] = await db.query(
       `SELECT count(*)::int AS orders,
          count(*) FILTER (WHERE status IN ('placed', 'confirmed'))::int AS "toShip",
-         COALESCE(sum(total_paise) FILTER (WHERE status <> 'cancelled'), 0)::int AS "salesPaise"
+         COALESCE(sum(total_paise) FILTER (WHERE status <> 'cancelled'), 0)::float8 AS "salesPaise"
        FROM orders`,
     );
     const lowStock = await db.query(

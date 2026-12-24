@@ -91,6 +91,18 @@ test('bad quantities, unknown products and bad details are rejected', async () =
   assert.equal((await call('POST', '/orders', bad)).status, 400);
 });
 
+test('the limit per product holds when its quantity is split over lines', async () => {
+  const call = await customer();
+  const before = await stockOf(1);
+  const split = (a: number, b: number) =>
+    call('POST', '/orders', order([{ productId: 1, quantity: a }, { productId: 1, quantity: b }]));
+  assert.equal((await split(20, 1)).status, 400);
+  assert.equal(await stockOf(1), before);
+  assert.equal((await split(2, 3)).status, 201);
+  assert.equal((await call('GET', '/orders')).body.orders[0].items[0].quantity, 5);
+  assert.equal(await stockOf(1), before - 5);
+});
+
 test('an order is refused when the total shown to the customer is out of date', async () => {
   const call = await customer();
   const before = await stockOf(2);
@@ -224,4 +236,20 @@ test('admin manages discount codes and sees low stock; customers cannot', async 
   const summary = (await boss('GET', '/admin/summary')).body;
   assert.ok(summary.lowStock.some((p: { name: string }) => p.name === 'Wall Clock'));
   assert.ok(summary.salesPaise > 0);
+});
+
+test('very large orders are refused clearly, and the dashboard copes with large sales', async () => {
+  const boss = await admin();
+  const input = { name: 'Costly Item', description: 'The highest price', category: 'Home', pricePaise: 100_000_000, stock: 100, imageUrl: '/images/lamp.jpg', active: true };
+  const { id } = (await boss('POST', '/admin/products', input)).body.product;
+  const other = (await boss('POST', '/admin/products', input)).body.product.id;
+  const buyer = await customer();
+  const refused = await buyer('POST', '/orders', order([{ productId: id, quantity: 10 }, { productId: other, quantity: 1 }]));
+  assert.equal(refused.status, 400);
+  assert.match(refused.body.error, /too large/);
+  assert.equal(await stockOf(id), 100);
+  for (let i = 0; i < 3; i++) assert.equal((await buyer('POST', '/orders', order([{ productId: id, quantity: 10 }]))).status, 201);
+  const summary = await boss('GET', '/admin/summary');
+  assert.equal(summary.status, 200);
+  assert.ok(summary.body.salesPaise >= 3_000_000_000);
 });

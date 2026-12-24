@@ -136,6 +136,7 @@ label.choice { flex-direction: row; align-items: center; gap: .6rem; border: 1px
 .summary { position: sticky; top: 7rem; }
 .summary p { display: flex; justify-content: space-between; gap: 1rem; margin: .4rem 0; }
 .summary p.error { display: block; }
+.summary p > span:last-child { white-space: nowrap; }
 .total { font-weight: 700; font-size: 1.1rem; border-top: 1px solid var(--line); padding-top: .6rem; }
 .summary .row { margin: .8rem 0; flex-wrap: nowrap; }
 .row { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
