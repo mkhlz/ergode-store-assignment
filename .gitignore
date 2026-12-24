@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/
+.env
+.claude/
+# Commercial fonts (licensed, not redistributable): used locally by docs/walkthrough.html
+docs/fonts/
+docs/walkthrough.local.html

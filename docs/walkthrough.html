@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Store: project walkthrough</title>
+<style>
+  /* Matches mkhlz.net. The fonts are licensed and not in the repository; without them this falls back to Georgia. */
+  @font-face { font-family:text; src:url(fonts/text-r.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:text; src:url(fonts/text-b.woff2) format('woff2'); font-weight:700; font-style:normal; font-display:swap; }
+  @font-face { font-family:text; src:url(fonts/text-i.woff2) format('woff2'); font-weight:400; font-style:italic; font-display:swap; }
+  @font-face { font-family:caps; src:url(fonts/caps-r.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:sanscaps; src:url(fonts/sanscaps-r.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:display; src:url(fonts/display-r.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:mono; src:url(fonts/mono-r.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
+  :root { --ink:#000; --soft:rgba(0,0,0,.68); --rule:rgba(0,0,0,.14); --accent:#d0342c; --tint:rgba(208,52,44,.1); --measure:31.5rem; }
+  * { box-sizing:border-box; }
+  html { font-size:clamp(1rem, .657rem + .731vw, 1.8rem); scroll-padding-top:2.6rem; }
+  body { margin:0 1rem; font-family:text, Georgia, serif; line-height:1.4; color:var(--ink); background:#fff;
+    font-variant-numeric:oldstyle-nums; font-variant-ligatures:common-ligatures contextual; text-rendering:optimizeLegibility; }
+  nav, header, main { max-width:var(--measure); margin:0 auto; }
+  nav { position:sticky; top:0; z-index:1; background:#fff; display:flex; flex-wrap:wrap; justify-content:space-between; gap:.3rem .8rem; padding:.45rem 0;
+    font-family:sanscaps, 'Helvetica Neue', sans-serif; font-size:.72rem; letter-spacing:.07em; }
+  nav a { color:var(--soft); }
+  header { padding-top:1.2rem; }
+  h1 { font-family:display, Georgia, serif; font-weight:400; text-transform:uppercase; font-size:2.1rem; line-height:1.05; margin:0; }
+  header p { font-family:caps, Georgia, serif; font-size:.86rem; letter-spacing:.06em; color:var(--soft); margin:.5rem 0 0; }
+  h2 { font-family:caps, Georgia, serif; font-weight:400; font-size:1.2rem; letter-spacing:.04em; margin:2.6rem 0 .7rem; }
+  h3 { font-family:sanscaps, 'Helvetica Neue', sans-serif; font-weight:400; font-size:.8rem; letter-spacing:.09em; color:var(--soft); margin:1.4rem 0 .3rem; }
+  a { color:var(--accent); text-decoration:none; border-radius:2px; }
+  a:hover { color:var(--ink); background:var(--tint); }
+  .card h3 { margin:.9rem 0 0; }
+  .card p, p { margin:.2rem 0 .8rem; }
+  .flow { counter-reset:none; border-left:1px solid var(--rule); padding-left:1rem; margin:.6rem 0 1rem; }
+  .flow div { margin:.35rem 0; }
+  .flow b { font-weight:700; margin-right:.45rem; }
+  .flow i { display:none; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); font-variant-numeric:tabular-nums; }
+  th, td { text-align:left; vertical-align:top; padding:.4rem .6rem .4rem 0; border-bottom:1px solid var(--rule); }
+  th { font-family:sanscaps, 'Helvetica Neue', sans-serif; font-weight:400; letter-spacing:.07em; }
+  code { font-family:mono, Menlo, monospace; font-size:.82em; background:rgba(0,0,0,.05); border-radius:3px; padding:.08em .3em; overflow-wrap:anywhere; }
+  .note { border-left:1px solid var(--accent); padding-left:1rem; color:var(--soft); }
+  .note ul { margin:0; padding-left:1.1rem; }
+  ol li { margin:.3rem 0; }
+  figure { margin:0 0 1.4rem; }
+  img { width:100%; border:1px solid var(--rule); }
+  figcaption { text-align:center; font-size:.82rem; color:var(--soft); margin-top:.4rem; }
+  main { padding-bottom:3rem; }
+  @media print { nav { display:none; } figure { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<nav>
+  <a href="#stack">Tech stack</a><a href="#flow">How it works</a><a href="#reqs">Requirements</a><a href="#bonus">Bonus</a>
+  <a href="#data">Data model</a><a href="#demo">Demo path</a><a href="#screens">Screens</a><a href="#limits">Limits</a>
+</nav>
+<header>
+  <h1>Corner Store</h1>
+  <p>E-commerce store with admin dashboard. Ergode Vibe Coder assessment, Challenge 2.</p>
+</header>
+<main>
+
+<section id="stack">
+  <h2>Tech stack and why</h2>
+  <div class="cards">
+    <div class="card"><h3>React 19 + Vite</h3><p>The screens. Components keep the shop, cart and admin separate; Vite builds them into static files.</p></div>
+    <div class="card"><h3>TypeScript</h3><p>Used on both sides. Mistakes such as a wrong field name are caught before the code runs.</p></div>
+    <div class="card"><h3>Node + Express 5</h3><p>The API. Small and well known. One process serves both the API and the built front end.</p></div>
+    <div class="card"><h3>PostgreSQL</h3><p>Orders, items and products are related, and checkout needs transactions.</p></div>
+    <div class="card"><h3>PGlite</h3><p>Postgres that runs inside Node, so reviewers need no database install. Setting <code>DATABASE_URL</code> switches to a real server.</p></div>
+    <div class="card"><h3>Zod</h3><p>Checks every request and drops unknown fields, including a forged price.</p></div>
+    <div class="card"><h3>Helmet + rate limit</h3><p>Security headers, and a cap on sign-in attempts.</p></div>
+    <div class="card"><h3>Razorpay (test mode)</h3><p>Optional online payment. The server creates the amount and verifies the signature.</p></div>
+    <div class="card"><h3>node:test</h3><p>17 API and pricing tests, run against an in-memory database.</p></div>
+  </div>
+</section>
+
+<section id="flow">
+  <h2>How a checkout works</h2>
+  <div class="flow">
+    <div><b>1. Browser</b>Sends product ids, quantities, address, code. No prices.</div><i>→</i>
+    <div><b>2. Validate</b>Signed in? Input well formed?</div><i>→</i>
+    <div><b>3. Transaction</b>Reduce stock only if enough is left.</div><i>→</i>
+    <div><b>4. Price</b>From database prices, then the discount.</div><i>→</i>
+    <div><b>5. Save</b>Order, items, first timeline entry.</div>
+  </div>
+  <p>If any step fails, nothing is saved. Each checkout carries a request id, so a double click makes one order. Money is stored as whole paise to avoid rounding errors.</p>
+  <h3>Order status</h3>
+  <div class="flow">
+    <div><b>placed</b>can be cancelled</div><i>→</i><div><b>confirmed</b>can be cancelled</div><i>→</i>
+    <div><b>shipped</b></div><i>→</i><div><b>delivered</b></div>
+  </div>
+  <p>Cancelling returns the stock. An unpaid online order cannot be confirmed.</p>
+  <h3>Online payment</h3>
+  <div class="flow">
+    <div><b>Order saved</b>payment pending</div><i>→</i><div><b>Server asks Razorpay</b>for the saved total</div><i>→</i>
+    <div><b>Customer pays</b>in Razorpay's window</div><i>→</i><div><b>Server checks signature</b>then marks it paid</div>
+  </div>
+</section>
+
+<section id="reqs">
+  <h2>Requirements and where to find them</h2>
+  <div class="scroll"><table>
+    <tr><th>Requirement</th><th>In the app</th><th>In the code</th></tr>
+    <tr><td>Products with images, descriptions, prices, categories</td><td>Shop page</td><td><code>web/src/pages/Shop.tsx</code>, <code>server/seed.ts</code></td></tr>
+    <tr><td>Search, category filter, details page</td><td>Search box, category buttons, product page</td><td><code>server/routes/catalog.ts</code></td></tr>
+    <tr><td>Cart with quantities and correct totals</td><td>Cart page</td><td><code>web/src/store.tsx</code>, <code>server/pricing.ts</code></td></tr>
+    <tr><td>Checkout validates customer details</td><td>Delivery details form</td><td><code>server/routes/orders.ts</code> (Zod rules)</td></tr>
+    <tr><td>Checkout creates an order record</td><td>Place order</td><td><code>placeOrder</code> in <code>server/orders.ts</code></td></tr>
+    <tr><td>Order history and status</td><td>My orders</td><td><code>listOrders</code>, <code>web/src/pages/Orders.tsx</code></td></tr>
+    <tr><td>Admin creates, edits, deactivates products; manages orders</td><td>Admin dashboard</td><td><code>server/routes/admin.ts</code></td></tr>
+    <tr><td>Admin functions protected on the server</td><td>Customers get "403"</td><td><code>requireAdmin</code> in <code>server/auth.ts</code></td></tr>
+    <tr><td>Client quantities, prices, ids are not trusted</td><td>Forged values are ignored or rejected</td><td>Zod schemas; prices read from the database</td></tr>
+  </table></div>
+</section>
+
+<section id="bonus">
+  <h2>Bonus features</h2>
+  <div class="scroll"><table>
+    <tr><th>Feature</th><th>What works</th><th>Status</th></tr>
+    <tr><td>Payment gateway sandbox</td><td>Razorpay test checkout, pay later from My orders, signature check on the server</td><td><b>Needs test keys.</b> Tested with a stand-in gateway only, not against Razorpay.</td></tr>
+    <tr><td>Inventory and low-stock alerts</td><td>Stock falls on order and returns on cancel; dashboard alert at 5 or fewer, with restock</td><td>Working</td></tr>
+    <tr><td>Status tracking with timeline</td><td>Each step with its time, for customer and admin</td><td>Working</td></tr>
+    <tr><td>Discount codes</td><td>Checked on the server; admin creates and switches codes on or off</td><td>Working</td></tr>
+  </table></div>
+</section>
+
+<section id="data">
+  <h2>Data model</h2>
+  <div class="cards">
+    <div class="card"><h3>users</h3><p>email, password hash, role (customer or admin)</p></div>
+    <div class="card"><h3>sessions</h3><p>hash of the sign-in token, user, expiry</p></div>
+    <div class="card"><h3>products</h3><p>name, price in paise, stock, category, image, active</p></div>
+    <div class="card"><h3>orders</h3><p>user, request id, status, address, totals, code, payment</p></div>
+    <div class="card"><h3>order_items</h3><p>order, product, name and price copied at purchase, quantity</p></div>
+    <div class="card"><h3>order_events</h3><p>order, status, time (the timeline)</p></div>
+    <div class="card"><h3>discount_codes</h3><p>code, percent, minimum order, active</p></div>
+  </div>
+  <p>A user has many sessions and orders. An order has many items and events. Each item points to a product.</p>
+</section>
+
+<section id="demo">
+  <h2>Five-minute demo path</h2>
+  <ol>
+    <li>Shop: search "lamp", pick a category, sort by price.</li>
+    <li>Open a product, add it to the cart, add one or two more items.</li>
+    <li>Cart: change a quantity and show the totals follow. Create an account.</li>
+    <li>Fill delivery details, apply <code>WELCOME10</code>, place the order.</li>
+    <li>My orders: show the timeline.</li>
+    <li>Sign in as admin: dashboard totals and low-stock alert, then mark the order confirmed.</li>
+    <li>Products: edit one, deactivate one, show it leaves the shop.</li>
+    <li>Discounts: create a code, use it, switch it off.</li>
+    <li>Security: signed in as a customer, open <code>/api/admin/orders</code> and show the refusal.</li>
+  </ol>
+</section>
+
+<section id="screens">
+  <h2>Screens</h2>
+  <div class="shots">
+    <figure><img src="screenshots/1-shop.jpg" alt="Shop"><figcaption>Shop</figcaption></figure>
+    <figure><img src="screenshots/8-product.jpg" alt="Product page"><figcaption>Product page</figcaption></figure>
+    <figure><img src="screenshots/2-checkout.jpg" alt="Checkout"><figcaption>Cart and checkout</figcaption></figure>
+    <figure><img src="screenshots/3-order.jpg" alt="Order timeline"><figcaption>Order timeline</figcaption></figure>
+    <figure><img src="screenshots/4-admin-orders.jpg" alt="Admin orders"><figcaption>Admin: orders and alerts</figcaption></figure>
+    <figure><img src="screenshots/5-admin-products.jpg" alt="Admin products"><figcaption>Admin: products</figcaption></figure>
+    <figure><img src="screenshots/7-admin-discounts.jpg" alt="Admin discounts"><figcaption>Admin: discount codes</figcaption></figure>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>Known limits and next steps</h2>
+  <div class="note">
+    <ul>
+      <li>Online payment has not been run against Razorpay. There are no refunds or payment webhooks, so a payment made just as the window closes would stay "pending".</li>
+      <li>Unpaid online orders hold their stock until an admin cancels them.</li>
+      <li>Tested on the embedded database only; no automated browser tests.</li>
+      <li>No email, password reset, pagination or image upload.</li>
+    </ul>
+  </div>
+</section>
+</main>
+</body>
+</html>
