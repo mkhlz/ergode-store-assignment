@@ -18,7 +18,8 @@ let base: string;
 let close: () => void;
 
 before(async () => {
-  db = await openDb(); // in-memory Postgres, fresh for every run
+  // In-memory Postgres, fresh for every run. TEST_DATABASE_URL (an empty database) tests a real server instead.
+  db = await openDb(process.env.TEST_DATABASE_URL);
   await seed(db, { email: 'admin@test.local', password: 'admin-password-1' });
   const server = createApp(db, fakeGateway).listen(0);
   base = `http://localhost:${(server.address() as { port: number }).port}/api`;

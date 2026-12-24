@@ -4,6 +4,8 @@ A small e-commerce store with an admin area. Ergode Vibe Coder assessment, Chall
 
 By Mikhil Mistry, full stack developer and educator: [mkhlz.net](https://mkhlz.net), [github.com/mkhlz](https://github.com/mkhlz).
 
+**Live store:** https://ergode-store-assignment.vercel.app (the admin login is not published here)
+
 ![Shop](docs/screenshots/1-shop.jpg)
 
 Customers browse, search, filter and sort products, keep a cart, check out (no real money) and follow their orders.
@@ -75,12 +77,16 @@ npm run dev         # API; restarts when a server file is saved
 npm run dev:web     # screens with live reload on http://localhost:5173
 ```
 
-## Deploy (for example Render with a Neon database)
+## Deploy
 
-1. Create a PostgreSQL database and copy its connection string (with `sslmode=require`).
-2. Create a Node web service from this repository.
-3. Build command: `npm ci --include=dev && npm run build`. Start command: `npm start`.
-4. Set `DATABASE_URL`, `ADMIN_EMAIL`, a strong `ADMIN_PASSWORD` and `NODE_ENV=production`.
+The live store runs on Vercel with a Neon PostgreSQL database. `vercel.json` serves the built pages as static
+files and runs the API as one function (`api/index.ts`), using the same app code as `npm start`.
+
+1. Import the repository in Vercel and connect a Neon database, which sets `DATABASE_URL`.
+2. Set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD`, then deploy.
+
+Any Node host also works: build with `npm ci --include=dev && npm run build`, start with `npm start`,
+and set the same variables plus `NODE_ENV=production`.
 
 ## Screenshots
 
@@ -111,10 +117,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, and below for w
 - Razorpay payment is tested with a stand-in gateway only, not against Razorpay itself. No refunds or webhooks;
   unpaid online orders hold stock until an admin cancels them.
 - No email verification, password reset or order emails.
-- Tested on the embedded Postgres only, not yet on a separate PostgreSQL server. The concurrency tests
-  therefore do not prove behaviour under real parallel connections.
+- The API tests pass on embedded Postgres and on Neon PostgreSQL. There has been no load testing.
 - No automated browser tests; the screens were checked by hand-driving a browser.
-- The login rate limit is kept in memory, so it resets on restart and is per server.
+- The login rate limit is kept in memory, so it resets on restart and is per server (on Vercel, per function instance).
 - No pagination.
 - Product images are links, not uploads. Expired sessions are not cleaned up.
 - Schema changes would need a migration tool.

@@ -1,6 +1,7 @@
 # Architecture
 
-One Node.js process serves both the JSON API and the built React app.
+One Node.js process serves both the JSON API and the built React app. On Vercel, the same Express app runs as
+a function (`api/index.ts`) and the built files are served as static files.
 
 ```
 Browser (React + TypeScript, built with Vite)

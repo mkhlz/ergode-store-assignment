@@ -233,7 +233,7 @@ npm start</pre>
     <tr><td>Order history and status</td><td>My orders</td><td><code>web/src/pages/Orders.tsx:70</code></td></tr>
     <tr><td>Admin creates, edits, deactivates products and manages orders</td><td>Admin</td><td><code>server/routes/admin.ts:31</code></td></tr>
     <tr><td>Admin protected on the server</td><td>403 for customers</td><td><code>server/auth.ts:82</code></td></tr>
-    <tr><td>Client quantities, prices and ids not trusted</td><td>See the table above</td><td><code>test/api.test.ts:72</code></td></tr>
+    <tr><td>Client quantities, prices and ids not trusted</td><td>See the table above</td><td><code>test/api.test.ts:73</code></td></tr>
     <tr><td>Bonus: inventory and low-stock alerts</td><td>Working</td><td><code>server/routes/admin.ts:28</code></td></tr>
     <tr><td>Bonus: status timeline</td><td>Working</td><td><code>web/src/pages/Orders.tsx:22</code></td></tr>
     <tr><td>Bonus: discount codes checked on the server</td><td>Working</td><td><code>server/orders.ts:24</code></td></tr>
@@ -252,7 +252,7 @@ npm start</pre>
     <li><code>server/pricing.ts:7</code>: the arithmetic.</li>
     <li><code>server/orders.ts:96</code>: status rules and returning stock.</li>
     <li><code>server/auth.ts:82</code>: who may do what.</li>
-    <li><code>test/api.test.ts:60</code>: 20 tests that prove the rules above.</li>
+    <li><code>test/api.test.ts:61</code>: 20 tests that prove the rules above.</li>
   </ol>
 </section>
 
@@ -291,7 +291,7 @@ npm run build</pre>
 
 <section id="limits">
   <h2>Known limits</h2>
-  <ul><li>Razorpay has been tested with a stand-in gateway only, not against Razorpay itself. There are no refunds or payment webhooks.</li><li>Unpaid online orders hold their stock until an admin cancels them.</li><li>Tested on the embedded database only. The API has automated tests; the screens were checked by driving a browser.</li><li>No email, password reset, pagination or image upload.</li><li>Ratings, review counts, list prices, "delivery tomorrow" and "delivering to Mumbai" are sample content. Customers cannot leave reviews.</li></ul>
+  <ul><li>Razorpay has been tested with a stand-in gateway only, not against Razorpay itself. There are no refunds or payment webhooks.</li><li>Unpaid online orders hold their stock until an admin cancels them.</li><li>The API tests pass on embedded Postgres and on Neon, with no load testing; the screens were checked by driving a browser.</li><li>No email, password reset, pagination or image upload.</li><li>Ratings, review counts, list prices, "delivery tomorrow" and "delivering to Mumbai" are sample content. Customers cannot leave reviews.</li></ul>
 </section>
 
 </main>
