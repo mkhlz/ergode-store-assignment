@@ -71,7 +71,7 @@ const SORTS: Record<string, (a: Product, b: Product) => number> = {
 
 const PRICES: Record<string, { label: string; min: number; max: number }> = {
   low: { label: 'Under ₹500', min: 0, max: 49999 },
-  mid: { label: '₹500 – ₹1,000', min: 50000, max: 100000 },
+  mid: { label: '₹500 to ₹1,000', min: 50000, max: 100000 },
   high: { label: 'Over ₹1,000', min: 100001, max: Infinity },
 };
 

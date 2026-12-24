@@ -7,6 +7,7 @@ export type Checkout = {
   items: { productId: number; quantity: number }[];
   discountCode?: string;
   paymentMethod: 'cod' | 'online';
+  shownTotalPaise?: number;
   shipping: { name: string; phone: string; address: string; city: string; pincode: string };
 };
 
@@ -59,6 +60,11 @@ export async function placeOrder(db: Db, userId: number, checkout: Checkout): Pr
       const subtotal = priceOrder(lines).subtotal;
       const discount = checkout.discountCode ? await findDiscount(q, checkout.discountCode, subtotal) : undefined;
       const price = priceOrder(lines, discount?.percent);
+
+      // The total from the browser is only compared, never saved: if a price changed, the customer must see it first.
+      if (checkout.shownTotalPaise !== undefined && checkout.shownTotalPaise !== price.total) {
+        throw new HttpError(409, 'Prices have changed. Please check the new total and order again');
+      }
 
       const s = checkout.shipping;
       const [order] = await q.query(

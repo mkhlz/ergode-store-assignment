@@ -45,7 +45,8 @@ discount_codes 1──* orders
 ## Decisions that matter
 
 - **The browser is not trusted.** Checkout sends only product ids, quantities, address and a code.
-  Prices, discount and total come from the database.
+  Prices, discount and total come from the database. The total the customer saw is sent only for comparison:
+  if a price changed meanwhile, the order is refused and the new total is shown first.
 - **Money is whole paise** (integers), so there are no floating-point errors.
 - **No overselling:** stock is checked and reduced in one `UPDATE`, inside the order's transaction.
   If any line fails, nothing is saved.

@@ -26,8 +26,9 @@ export function Cart() {
   const [busy, setBusy] = useState(false);
   const requestId = useRef<string>(undefined);
 
+  const loadProducts = () => api('/products').then((data) => setProducts(data.products), (e) => setError(e.message));
   useEffect(() => {
-    api('/products').then((data) => setProducts(data.products), (e) => setError(e.message));
+    void loadProducts();
     api('/payments/config').then((data) => setOnline(data.online), () => {});
   }, []);
   // A changed cart is a new order, and any discount must be worked out again.
@@ -51,6 +52,11 @@ export function Cart() {
   const subtotal = lines.reduce((sum, l) => sum + (l.product?.pricePaise ?? 0) * l.quantity, 0);
   const unavailable = lines.some((l) => !l.product || l.product.stock < l.quantity);
 
+  const total = subtotal - (discount?.discount ?? 0);
+
+  // Typed in the box but not applied yet.
+  const codeWaiting = code.trim() !== '' && code.trim().toUpperCase() !== discount?.code;
+
   async function applyCode() {
     setError('');
     setDiscount(undefined);
@@ -63,12 +69,14 @@ export function Cart() {
 
   async function checkout(event: FormEvent) {
     event.preventDefault();
+    if (codeWaiting) return applyCode(); // show the new total before ordering
     setBusy(true);
     setError('');
     requestId.current ??= crypto.randomUUID();
     try {
       const { orderId } = await api('/orders', 'POST', {
         requestId: requestId.current, items: cart, shipping, discountCode: discount?.code, paymentMethod: method,
+        shownTotalPaise: total,
       });
       clearCart();
       // If payment fails or is closed, the order stays and can be paid from "My orders".
@@ -76,6 +84,8 @@ export function Cart() {
       navigate(`/orders?placed=${orderId}`);
     } catch (e) {
       setError((e as Error).message);
+      setDiscount(undefined);
+      await loadProducts(); // show current prices and stock
       setBusy(false);
     }
   }
@@ -141,7 +151,7 @@ export function Cart() {
           <p><span>Subtotal</span><span>{rupees(subtotal)}</span></p>
           {discount && <p className="success"><span>Discount ({discount.code})</span><span>−{rupees(discount.discount)}</span></p>}
           <p><span>Delivery</span><span>Free</span></p>
-          <p className="total"><span>Total</span><span>{rupees(subtotal - (discount?.discount ?? 0))}</span></p>
+          <p className="total"><span>Total</span><span>{rupees(total)}</span></p>
           {user && (
             <>
               <div className="row">
@@ -151,7 +161,7 @@ export function Cart() {
               </div>
               {error && <p className="error" role="alert">{error}</p>}
               <button type="submit" form="checkout" className="wide-button" disabled={busy || unavailable}>
-                {busy ? 'Placing order…' : 'Place order'}
+                {busy ? 'Placing order…' : codeWaiting ? 'Apply code and review total' : 'Place order'}
               </button>
             </>
           )}

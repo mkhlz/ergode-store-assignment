@@ -18,6 +18,7 @@ const checkout = z.object({
   items,
   discountCode: z.string().trim().max(30).optional(),
   paymentMethod: z.enum(['cod', 'online']).default('cod'),
+  shownTotalPaise: z.number().int().min(0).optional(),
   shipping: z.object({
     name: z.string().trim().min(2).max(80),
     phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'enter a 10-digit mobile number'),

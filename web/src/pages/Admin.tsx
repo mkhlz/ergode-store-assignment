@@ -1,22 +1,27 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, rupees, type Product } from '../api.ts';
 import { OrderCard, useOrders } from './Orders.tsx';
 
 const EMPTY = { name: '', description: '', category: '', price: '', mrp: '', stock: '0', imageUrl: '/images/lamp.jpg', active: true };
 
-function Products() {
+type Shared = { version: number; changed: () => void };
+
+function Products({ version, changed }: Shared) {
   const [products, setProducts] = useState<Product[]>([]);
   const [form, setForm] = useState(EMPTY);
   const [editing, setEditing] = useState<number>();
   const [error, setError] = useState('');
 
+  const formRef = useRef<HTMLFormElement>(null);
+
   const load = () => api('/admin/products').then((d) => setProducts(d.products), (e) => setError(e.message));
-  useEffect(() => void load(), []);
+  useEffect(() => void load(), [version]);
 
   function edit(p?: Product) {
     setError('');
     setEditing(p?.id);
     setForm(p ? { ...p, price: (p.pricePaise / 100).toFixed(2), mrp: p.mrpPaise ? (p.mrpPaise / 100).toFixed(2) : '', stock: String(p.stock) } : EMPTY);
+    if (p) formRef.current?.querySelector('input')?.focus();
   }
 
   async function save(body: object, id?: number) {
@@ -24,7 +29,7 @@ function Products() {
     try {
       await api(id ? `/admin/products/${id}` : '/admin/products', id ? 'PUT' : 'POST', body);
       edit();
-      await load();
+      changed();
     } catch (e) {
       setError((e as Error).message);
     }
@@ -68,7 +73,7 @@ function Products() {
           </tbody>
         </table>
       </div>
-      <form onSubmit={submit} className="panel form">
+      <form ref={formRef} onSubmit={submit} className="panel form">
         <h2>{editing ? `Edit product #${editing}` : 'New product'}</h2>
         {input('name', 'Name')}
         {input('description', 'Description')}
@@ -87,7 +92,7 @@ function Products() {
   );
 }
 
-function ManageOrders() {
+function ManageOrders({ changed }: Shared) {
   const { orders, error, setError, load } = useOrders('/admin/orders');
 
   async function move(id: number, status: string) {
@@ -98,6 +103,7 @@ function ManageOrders() {
       setError((e as Error).message);
     }
     await load();
+    changed();
   }
 
   return (
@@ -122,14 +128,14 @@ function ManageOrders() {
 type Summary = { orders: number; toShip: number; salesPaise: number; lowStock: Product[] };
 
 /** Totals and low-stock alerts, with a quick restock. */
-function Overview({ version }: { version: number }) {
+function Overview({ version, changed }: Shared) {
   const [summary, setSummary] = useState<Summary>();
   const load = () => api('/admin/summary').then(setSummary, () => {});
   useEffect(() => void load(), [version]);
 
   async function restock(p: Product) {
     await api(`/admin/products/${p.id}`, 'PUT', { ...p, stock: p.stock + 20 });
-    await load();
+    changed();
   }
 
   if (!summary) return null;
@@ -229,20 +235,21 @@ export function Admin() {
   const [tab, setTab] = useState<(typeof TABS)[number]>('orders');
   // Bumped after any change, so the totals above are fetched again.
   const [version, setVersion] = useState(0);
+  const shared = { version, changed: () => setVersion((v) => v + 1) };
   return (
     <>
       <h1>Admin dashboard</h1>
-      <Overview version={version} />
+      <Overview {...shared} />
       <div className="chips tabs">
         {TABS.map((name) => (
           <button key={name} className="chip" aria-pressed={tab === name}
-            onClick={() => { setTab(name); setVersion(version + 1); }}>
+            onClick={() => { setTab(name); shared.changed(); }}>
             {name}
           </button>
         ))}
       </div>
-      {tab === 'orders' && <ManageOrders />}
-      {tab === 'products' && <Products />}
+      {tab === 'orders' && <ManageOrders {...shared} />}
+      {tab === 'products' && <Products {...shared} />}
       {tab === 'discounts' && <Discounts />}
     </>
   );

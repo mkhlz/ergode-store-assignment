@@ -2,14 +2,19 @@
 
 A small e-commerce store with an admin area. Ergode Vibe Coder assessment, Challenge 2.
 
+By Mikhil Mistry, full stack developer and educator: [mkhlz.net](https://mkhlz.net), [github.com/mkhlz](https://github.com/mkhlz).
+
+![Shop](docs/screenshots/1-shop.jpg)
+
 Customers browse, search, filter and sort products, keep a cart, check out (no real money) and follow their orders.
 Admins add, edit and deactivate products and move orders through their statuses.
 
 Bonus features: discount codes (checked on the server, managed by the admin), stock tracking with low-stock
 alerts, an order timeline, and optional Razorpay test-mode payment (needs your test keys, see below).
 
-**Project walkthrough:** open [docs/walkthrough.html](docs/walkthrough.html) in a browser for the tech stack,
-how checkout works, a requirement-by-requirement map and a demo path.
+**Project walkthrough:** download or clone the repository and open [docs/walkthrough.html](docs/walkthrough.html)
+in a browser. It has an illustrated demo path, diagrams, a requirement-by-requirement map, a code tour,
+small changes to try, and fixes for common problems.
 
 ## Tech stack
 
@@ -31,7 +36,7 @@ Node.js 24 or newer. No database installation is needed for local use.
 npm install
 cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 npm run build
-node --env-file=.env server/index.ts
+npm start
 ```
 
 Open http://localhost:3000 (change `PORT` in `.env` if that port is taken).
@@ -59,8 +64,15 @@ To start again locally, stop the server and delete `./data`.
 ## Checks
 
 ```
-npm test            # 17 API and pricing tests on an in-memory database
+npm test            # 18 API and pricing tests on an in-memory database
 npm run typecheck
+```
+
+## Develop
+
+```
+npm run dev         # API; restarts when a server file is saved
+npm run dev:web     # screens with live reload on http://localhost:5173
 ```
 
 ## Deploy (for example Render with a Neon database)
@@ -74,10 +86,12 @@ npm run typecheck
 
 | | |
 |---|---|
-| ![Shop](docs/screenshots/1-shop.jpg) | ![Product](docs/screenshots/8-product.jpg) |
+| ![Filters](docs/screenshots/9-filters.jpg) | ![Product](docs/screenshots/8-product.jpg) |
 | ![Checkout](docs/screenshots/2-checkout.jpg) | ![Order history](docs/screenshots/3-order.jpg) |
 | ![Admin orders](docs/screenshots/4-admin-orders.jpg) | ![Admin products](docs/screenshots/5-admin-products.jpg) |
-| ![Admin discounts](docs/screenshots/7-admin-discounts.jpg) | ![Mobile](docs/screenshots/6-mobile.jpg) |
+| ![Admin edit](docs/screenshots/10-admin-edit.jpg) | ![Admin discounts](docs/screenshots/7-admin-discounts.jpg) |
+
+<img src="docs/screenshots/6-mobile.jpg" alt="Shop on a phone" width="260">
 
 Six product photos are public domain or CC0 and six are AI-generated: see [docs/PHOTO-CREDITS.md](docs/PHOTO-CREDITS.md).
 

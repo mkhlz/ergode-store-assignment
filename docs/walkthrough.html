@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corner Store: project walkthrough</title>
+<meta name="author" content="Mikhil Mistry">
+<meta name="description" content="How to run, demo, read and change the Corner Store project.">
 <style>
   /* Matches mkhlz.net. The fonts are licensed and not in the repository; without them this falls back to Georgia. */
   @font-face { font-family:text; src:url(fonts/text-r.woff2) format('woff2'); font-weight:400; font-style:normal; font-display:swap; }
@@ -47,139 +49,250 @@
   img { width:100%; border:1px solid var(--rule); }
   figcaption { text-align:center; font-size:.82rem; color:var(--soft); margin-top:.4rem; }
   main { padding-bottom:3rem; }
+  /* guide */
+  html { scroll-behavior:smooth; }
+  section { scroll-margin-top:2.6rem; }
+  nav { z-index:2; }
+  h3 { margin-top:2rem; }
+  pre { font-family:mono, Consolas, Menlo, monospace; font-size:.74rem; line-height:1.5; font-variant-numeric:normal; background:rgba(0,0,0,.045); border-radius:3px; padding:.7rem .9rem; overflow-x:auto; margin:.5rem 0 1rem; }
+  .wide { width:min(1100px, 94vw); position:relative; left:50%; transform:translateX(-50%); margin:1rem 0 2rem; }
+  .refs { width:min(960px, 94vw); } .refs td:last-child:not(.how) code { white-space:nowrap; }
+  .code { width:min(860px, 94vw); }
+  nav { justify-content:flex-start; column-gap:1.1rem; }
+  .shot { position:relative; }
+  .shot img { display:block; height:auto; }
+  .shot i { position:absolute; transform:translate(-85%, -50%); width:1.35rem; height:1.35rem; border-radius:50%; background:var(--accent); color:#fff; border:2px solid #fff;
+    display:grid; place-items:center; font:700 .72rem/1 'Helvetica Neue', Arial, sans-serif; }
+  .key { max-width:var(--measure); margin:.6rem auto 0; padding-left:1.4rem; font-size:.86rem; columns:2; column-gap:1.6rem; }
+  .key li { margin:.1rem 0; break-inside:avoid; }
+  .key li::marker { color:var(--accent); font-weight:700; }
+  .phone { display:block; width:min(300px, 80%); height:auto; margin:0 auto; }
+  svg { display:block; width:100%; min-width:680px; height:auto; font-family:text, Georgia, serif; }
+  svg rect { fill:#fff; stroke:#000; stroke-width:1; }
+  svg text { font-size:14px; text-anchor:middle; fill:rgba(0,0,0,.72); }
+  svg .t { font-weight:700; font-size:15px; fill:#000; }
+  svg .l { text-anchor:start; }
+  svg path { fill:none; stroke:#000; stroke-width:1.2; }
+  svg marker path { fill:#000; stroke:none; }
+  svg .hot rect { fill:#fbeae9; stroke:var(--accent); }
+  svg .tx { fill:none; stroke:var(--accent); stroke-dasharray:5 4; }
+  svg .dim rect, svg .dash { stroke-dasharray:4 4; }
+  svg .bad, svg .badbox rect { stroke:var(--accent); }
+  svg .badt { fill:var(--accent); }
+  ul, ol { padding-left:1.3rem; }
+  .say { border-left:3px solid var(--accent); background:var(--tint); padding:.5rem .9rem; font-style:italic; }
+  .say b { font-style:normal; color:var(--accent); margin-right:.3rem; }
+  .ref code { text-decoration:underline; text-decoration-color:var(--accent); text-underline-offset:3px; }
+  dt { font-weight:700; margin-top:.9rem; } dd { margin:.15rem 0 0; }
+  @media (max-width:640px) { .key { columns:1; } .shot i { width:1.1rem; height:1.1rem; font-size:.6rem; border-width:1px; } nav { position:static; } }
   @media print { nav { display:none; } figure { break-inside:avoid; } }
 </style>
 </head>
 <body>
 <nav>
-  <a href="#stack">Tech stack</a><a href="#flow">How it works</a><a href="#reqs">Requirements</a><a href="#bonus">Bonus</a>
-  <a href="#data">Data model</a><a href="#demo">Demo path</a><a href="#screens">Screens</a><a href="#limits">Limits</a>
+  <a href="#run">Run it</a><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#security">Security</a><a href="#data">Data</a>
+  <a href="#reqs">Requirements</a><a href="#code">Code tour</a><a href="#change">Change it</a><a href="#help">Fix it</a><a href="#limits">Limits</a>
 </nav>
 <header>
   <h1>Corner Store</h1>
-  <p>E-commerce store with admin dashboard. Ergode Vibe Coder assessment, Challenge 2.</p>
+  <p>A small e-commerce store with an admin dashboard. Ergode Vibe Coder assessment, Challenge 2.</p>
+  <p>By Mikhil Mistry, full stack developer and educator. <a href="https://mkhlz.net">mkhlz.net</a>, <a href="https://github.com/mkhlz">github.com/mkhlz</a></p>
 </header>
 <main>
 
-<section id="stack">
-  <h2>Tech stack and why</h2>
-  <div class="cards">
-    <div class="card"><h3>React 19 + Vite</h3><p>The screens. Components keep the shop, cart and admin separate; Vite builds them into static files.</p></div>
-    <div class="card"><h3>TypeScript</h3><p>Used on both sides. Mistakes such as a wrong field name are caught before the code runs.</p></div>
-    <div class="card"><h3>Node + Express 5</h3><p>The API. Small and well known. One process serves both the API and the built front end.</p></div>
-    <div class="card"><h3>PostgreSQL</h3><p>Orders, items and products are related, and checkout needs transactions.</p></div>
-    <div class="card"><h3>PGlite</h3><p>Postgres that runs inside Node, so reviewers need no database install. Setting <code>DATABASE_URL</code> switches to a real server.</p></div>
-    <div class="card"><h3>Zod</h3><p>Checks every request and drops unknown fields, including a forged price.</p></div>
-    <div class="card"><h3>Helmet + rate limit</h3><p>Security headers, and a cap on sign-in attempts.</p></div>
-    <div class="card"><h3>Razorpay (test mode)</h3><p>Optional online payment. The server creates the amount and verifies the signature.</p></div>
-    <div class="card"><h3>node:test</h3><p>17 API and pricing tests, run against an in-memory database.</p></div>
-  </div>
-</section>
-
-<section id="flow">
-  <h2>How a checkout works</h2>
-  <div class="flow">
-    <div><b>1. Browser</b>Sends product ids, quantities, address, code. No prices.</div><i>→</i>
-    <div><b>2. Validate</b>Signed in? Input well formed?</div><i>→</i>
-    <div><b>3. Transaction</b>Reduce stock only if enough is left.</div><i>→</i>
-    <div><b>4. Price</b>From database prices, then the discount.</div><i>→</i>
-    <div><b>5. Save</b>Order, items, first timeline entry.</div>
-  </div>
-  <p>If any step fails, nothing is saved. Each checkout carries a request id, so a double click makes one order. Money is stored as whole paise to avoid rounding errors.</p>
-  <h3>Order status</h3>
-  <div class="flow">
-    <div><b>placed</b>can be cancelled</div><i>→</i><div><b>confirmed</b>can be cancelled</div><i>→</i>
-    <div><b>shipped</b></div><i>→</i><div><b>delivered</b></div>
-  </div>
-  <p>Cancelling returns the stock. An unpaid online order cannot be confirmed.</p>
-  <h3>Online payment</h3>
-  <div class="flow">
-    <div><b>Order saved</b>payment pending</div><i>→</i><div><b>Server asks Razorpay</b>for the saved total</div><i>→</i>
-    <div><b>Customer pays</b>in Razorpay's window</div><i>→</i><div><b>Server checks signature</b>then marks it paid</div>
-  </div>
-</section>
-
-<section id="reqs">
-  <h2>Requirements and where to find them</h2>
+<section id="run">
+  <h2>Run it</h2>
+  <p>You need Node.js 24 or newer. There is no database to install.</p>
+  <pre>npm install
+cp .env.example .env
+npm run build
+npm start</pre>
+  <p>In PowerShell the second line is <code>Copy-Item .env.example .env</code>. Open <code>http://localhost:3000</code>, or the <code>PORT</code> in your <code>.env</code>. The first start takes a few seconds while the database is created.</p>
   <div class="scroll"><table>
-    <tr><th>Requirement</th><th>In the app</th><th>In the code</th></tr>
-    <tr><td>Products with images, descriptions, prices, categories</td><td>Shop page</td><td><code>web/src/pages/Shop.tsx</code>, <code>server/seed.ts</code></td></tr>
-    <tr><td>Search, category filter, details page</td><td>Search box, department menu and filters, product page</td><td><code>server/routes/catalog.ts</code></td></tr>
-    <tr><td>Cart with quantities and correct totals</td><td>Cart page</td><td><code>web/src/store.tsx</code>, <code>server/pricing.ts</code></td></tr>
-    <tr><td>Checkout validates customer details</td><td>Delivery details form</td><td><code>server/routes/orders.ts</code> (Zod rules)</td></tr>
-    <tr><td>Checkout creates an order record</td><td>Place order</td><td><code>placeOrder</code> in <code>server/orders.ts</code></td></tr>
-    <tr><td>Order history and status</td><td>My orders</td><td><code>listOrders</code>, <code>web/src/pages/Orders.tsx</code></td></tr>
-    <tr><td>Admin creates, edits, deactivates products; manages orders</td><td>Admin dashboard</td><td><code>server/routes/admin.ts</code></td></tr>
-    <tr><td>Admin functions protected on the server</td><td>Customers get "403"</td><td><code>requireAdmin</code> in <code>server/auth.ts</code></td></tr>
-    <tr><td>Client quantities, prices, ids are not trusted</td><td>Forged values are ignored or rejected</td><td>Zod schemas; prices read from the database</td></tr>
+    <tr><th>Who</th><th>How to get in</th></tr>
+    <tr><td>Customer</td><td>Account, then "Create an account". Any made-up email works; nothing is sent.</td></tr>
+    <tr><td>Admin</td><td><code>/admin</code>, with <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code> from <code>.env</code></td></tr>
+    <tr><td>Start fresh</td><td>Stop the server, delete the <code>data</code> folder, start again. All accounts and orders are removed.</td></tr>
   </table></div>
 </section>
 
-<section id="bonus">
-  <h2>Bonus features</h2>
+<section id="demo">
+  <h2>Demo in about seven minutes</h2>
+
+  <h3>1. Browse the shop</h3>
+  <p>Open the shop. Type "lamp" in the search box, then clear it.</p>
+  
+  <figure class="wide"><div class="shot"><img src="screenshots/1-shop.jpg" alt="Shop page with filters and product cards" loading="lazy" width="1280" height="900"><i style="left:59.53%;top:1.89%">1</i><i style="left:15.71%;top:6.97%">2</i><i style="left:11.07%;top:12.78%">3</i><i style="left:1.60%;top:18.35%">4</i><i style="left:85.86%;top:19.62%">5</i><i style="left:20.39%;top:67.39%">6</i></div><figcaption>Shop</figcaption><ol class="key"><li>Discount code, with a copy button</li><li>Search, with a department</li><li>Department links</li><li>Filters: department, price, rating</li><li>Sorting</li><li>Add to cart, limited by stock</li></ol></figure>
+
+  <h3>2. Filter</h3>
+  <p>Tick Kitchen and Home, then "Under ₹500". Remove one filter with its button.</p>
+  <figure class="wide"><div class="shot"><img src="screenshots/9-filters.jpg" alt="Shop filtered to two departments under 500 rupees" loading="lazy" width="1280" height="900"><i style="left:2.42%;top:26.04%">1</i><i style="left:20.70%;top:19.96%">2</i><i style="left:19.38%;top:26.55%">3</i></div><figcaption>Two departments under ₹500</figcaption><ol class="key"><li>More than one department can be ticked</li><li>The result count follows</li><li>Each filter can be removed on its own</li></ol></figure>
+
+  <h3>3. Open a product</h3>
+  <p>Open the Desk Lamp and add it to the cart. Add two mugs as well.</p>
+  <figure class="wide"><div class="shot"><img src="screenshots/8-product.jpg" alt="Product page for the desk lamp" loading="lazy" width="1280" height="900"><i style="left:1.60%;top:19.23%">1</i><i style="left:42.92%;top:32.64%">2</i><i style="left:42.92%;top:35.80%">3</i><i style="left:42.92%;top:48.82%">4</i><i style="left:42.92%;top:53.24%">5</i></div><figcaption>Product page</figcaption><ol class="key"><li>The way back</li><li>Sample rating</li><li>Price, and the optional list price crossed out</li><li>Stock state</li><li>Stops at the stock left, or 20</li></ol></figure>
+
+  <h3>4. Check out</h3>
+  <p>In the cart, change a quantity and watch the total. Create an account, fill in the address, type <code>WELCOME10</code> and apply it. Then try a phone number that is too short, to show the validation. Place the order.</p>
+  
+  <figure class="wide"><div class="shot"><img src="screenshots/2-checkout.jpg" alt="Cart with delivery details and order summary" loading="lazy" width="1280" height="900"><i style="left:53.55%;top:28.08%">1</i><i style="left:2.67%;top:52.55%">2</i><i style="left:75.48%;top:30.81%">3</i><i style="left:75.48%;top:37.28%">4</i><i style="left:75.48%;top:48.57%">5</i></div><figcaption>Cart and checkout: 1,299 + 2 x 349 = 1,997, less 10% = 1,797.30</figcaption><ol class="key"><li>Quantity updates the totals at once</li><li>Details are checked here and again on the server</li><li>Discount worked out by the server</li><li>Total</li><li>If a price changed meanwhile, the order is refused and the new total is shown</li></ol></figure>
+
+  <h3>5. Follow the order</h3>
+  <figure class="wide"><div class="shot"><img src="screenshots/3-order.jpg" alt="Order with a status timeline" loading="lazy" width="1280" height="900"><i style="left:20.31%;top:23.24%">1</i><i style="left:28.01%;top:31.59%">2</i><i style="left:21.89%;top:36.86%">3</i><i style="left:21.89%;top:49.23%">4</i><i style="left:21.89%;top:57.16%">5</i></div><figcaption>My orders</figcaption><ol class="key"><li>Confirmation</li><li>Current status</li><li>Timeline with the time of each step</li><li>The discount is saved with the order</li><li>Delivery details</li></ol></figure>
+
+  <h3>6. Manage orders as admin</h3>
+  <p>Sign in as admin in a second window. Mark the order confirmed, then refresh the customer window: the timeline has moved.</p>
+  <figure class="wide"><div class="shot"><img src="screenshots/4-admin-orders.jpg" alt="Admin dashboard with an order" loading="lazy" width="1280" height="900"><i style="left:1.60%;top:18.97%">1</i><i style="left:1.60%;top:29.01%">2</i><i style="left:1.60%;top:35.73%">3</i><i style="left:2.67%;top:48.56%">4</i><i style="left:2.67%;top:77.04%">5</i></div><figcaption>Admin: orders</figcaption><ol class="key"><li>Totals, updated after every change</li><li>Low-stock alert at 5 or fewer</li><li>Orders, products, discounts</li><li>The same timeline the customer sees</li><li>Only the allowed next steps are offered</li></ol></figure>
+
+  <h3>7. Manage products</h3>
+  <p>Restock the Wall Clock. Deactivate the Yoga Mat and show that it has left the shop.</p>
+  <figure class="wide"><div class="shot"><img src="screenshots/5-admin-products.jpg" alt="Admin product table" loading="lazy" width="1280" height="900"><i style="left:52.64%;top:41.62%">1</i><i style="left:72.62%;top:47.06%">2</i><i style="left:78.47%;top:47.06%">3</i><i style="left:19.13%;top:29.70%">4</i></div><figcaption>Admin: products</figcaption><ol class="key"><li>Stock</li><li>Edit opens the form below</li><li>Deactivate hides a product but keeps old orders intact</li><li>Restock in one click</li></ol></figure>
+  <figure class="wide"><div class="shot"><img src="screenshots/10-admin-edit.jpg" alt="Admin form for editing a product" loading="lazy" width="1280" height="900"><i style="left:2.67%;top:16.53%">1</i><i style="left:2.67%;top:47.88%">2</i><i style="left:2.67%;top:56.47%">3</i><i style="left:2.67%;top:82.27%">4</i></div><figcaption>Admin: editing a product</figcaption><ol class="key"><li>The same form creates and edits</li><li>The price customers pay</li><li>List price: optional, must be higher than the price</li><li>Checked again on the server</li></ol></figure>
+
+  <h3>8. Manage discount codes</h3>
+  <p>Create a code, use it in the customer window, then turn it off and try again.</p>
+  <figure class="wide"><div class="shot"><img src="screenshots/7-admin-discounts.jpg" alt="Admin discount codes" loading="lazy" width="1280" height="900"><i style="left:1.60%;top:45.85%">1</i><i style="left:76.70%;top:47.06%">2</i><i style="left:2.67%;top:56.38%">3</i></div><figcaption>Admin: discount codes</figcaption><ol class="key"><li>Percentage and minimum order</li><li>Takes effect at once</li><li>New code</li></ol></figure>
+
+  <h3>9. Show the protection</h3>
+  <p>Signed in as a customer, open <code>/api/admin/orders</code> in the address bar. The server answers:</p>
+  <pre>403  {"error":"Admins only"}</pre>
+  
+
+  <h3>10. On a phone</h3>
+  <figure><img class="phone" src="screenshots/6-mobile.jpg" alt="Shop on a phone" loading="lazy" width="375" height="812"><figcaption>Two columns, with filters behind a button</figcaption></figure>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <figure class="wide"><div class="scroll"><svg viewBox="0 0 940 300" role="img" aria-label="One Node process serves the screens and the API"><defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs><g class=""><rect x="20" y="60" width="230" height="150" rx="4"/><text class="t" x="135.0" y="84">Browser</text><text x="135.0" y="105">React screens</text><text x="135.0" y="123">Cart: ids and quantities</text><text x="135.0" y="141">in localStorage</text><text x="135.0" y="159">No prices are trusted</text></g><path d="M250 110H352" marker-end="url(#a1)"/><path d="M356 160H254" marker-end="url(#a1)"/><text x="303" y="98">JSON + cookie</text><text x="303" y="182">JSON</text><g class="hot"><rect x="360" y="20" width="270" height="240" rx="4"/><text class="t" x="495.0" y="44">Node: Express 5 server</text><text x="495.0" y="65">Helmet security headers</text><text x="495.0" y="83">Session cookie to user</text><text x="495.0" y="101">Zod checks every request</text><text x="495.0" y="119">requireUser, requireAdmin</text><text x="495.0" y="137">Checkout, pricing, statuses</text><text x="495.0" y="155">Also serves the built screens</text></g><path d="M630 100H716" marker-end="url(#a1)"/><path d="M720 145H634" marker-end="url(#a1)"/><text x="675" y="88">SQL</text><g class=""><rect x="720" y="50" width="200" height="120" rx="4"/><text class="t" x="820.0" y="74">PostgreSQL</text><text x="820.0" y="95">PGlite on a laptop</text><text x="820.0" y="113">or a real server</text><text x="820.0" y="131">through DATABASE_URL</text></g><path class="dash" d="M630 225H716" marker-end="url(#a1)"/><g class="dim"><rect x="720" y="200" width="200" height="80" rx="4"/><text class="t" x="820.0" y="224">Razorpay (optional)</text><text x="820.0" y="245">test mode only</text></g></svg></div><figcaption>One Node process serves the screens and the API</figcaption></figure>
   <div class="scroll"><table>
-    <tr><th>Feature</th><th>What works</th><th>Status</th></tr>
-    <tr><td>Payment gateway sandbox</td><td>Razorpay test checkout, pay later from My orders, signature check on the server</td><td><b>Needs test keys.</b> Tested with a stand-in gateway only, not against Razorpay.</td></tr>
-    <tr><td>Inventory and low-stock alerts</td><td>Stock falls on order and returns on cancel; dashboard alert at 5 or fewer, with restock</td><td>Working</td></tr>
-    <tr><td>Status tracking with timeline</td><td>Each step with its time, for customer and admin</td><td>Working</td></tr>
-    <tr><td>Discount codes</td><td>Checked on the server; admin creates and switches codes on or off</td><td>Working</td></tr>
+    <tr><th>Choice</th><th>Why</th></tr>
+    <tr><td>React 19, Vite</td><td>Components keep the shop, cart and admin apart. Vite builds them into static files.</td></tr>
+    <tr><td>TypeScript</td><td>On both sides. A wrong field name is caught before the code runs.</td></tr>
+    <tr><td>Node, Express 5</td><td>Small and well known. One process serves everything.</td></tr>
+    <tr><td>PostgreSQL</td><td>Orders, items and products are related, and checkout needs transactions.</td></tr>
+    <tr><td>PGlite</td><td>PostgreSQL inside Node, so a reviewer installs nothing.</td></tr>
+    <tr><td>Zod</td><td>Checks every request and drops unknown fields.</td></tr>
+  </table></div>
+
+  <h3>Checkout</h3>
+  <figure class="wide"><div class="scroll"><svg viewBox="0 0 940 240" role="img" aria-label="What happens when a customer presses Place order"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs><rect class="tx" x="376" y="14" width="548" height="150" rx="6"/><text class="t" x="650" y="36">one database transaction</text><g class=""><rect x="16" y="50" width="158" height="104" rx="4"/><text class="t" x="95.0" y="74">1. Request</text><text x="95.0" y="95">ids, quantities,</text><text x="95.0" y="113">address, code</text><text x="95.0" y="131">no line prices</text></g><path d="M174 102H196" marker-end="url(#a2)"/><g class=""><rect x="200" y="50" width="158" height="104" rx="4"/><text class="t" x="279.0" y="74">2. Validate</text><text x="279.0" y="95">signed in?</text><text x="279.0" y="113">well formed?</text><text x="279.0" y="131">else 401 or 400</text></g><path d="M358 102H380" marker-end="url(#a2)"/><g class="hot"><rect x="384" y="50" width="158" height="104" rx="4"/><text class="t" x="463.0" y="74">3. Take stock</text><text x="463.0" y="95">one UPDATE per</text><text x="463.0" y="113">product, only if</text><text x="463.0" y="131">enough is left</text></g><path d="M542 102H564" marker-end="url(#a2)"/><g class="hot"><rect x="568" y="50" width="158" height="104" rx="4"/><text class="t" x="647.0" y="74">4. Price</text><text x="647.0" y="95">database prices,</text><text x="647.0" y="113">discount, compare</text><text x="647.0" y="131">total shown</text></g><path d="M726 102H748" marker-end="url(#a2)"/><g class="hot"><rect x="752" y="50" width="158" height="104" rx="4"/><text class="t" x="831.0" y="74">5. Save</text><text x="831.0" y="95">order, items,</text><text x="831.0" y="113">first timeline</text><text x="831.0" y="131">entry</text></g><path class="bad" d="M650 164V205" marker-end="url(#a2)"/><text class="badt" x="650" y="226">Any failure rolls everything back: no order, stock unchanged, clear message to the customer</text></svg></div><figcaption>What happens when a customer presses Place order</figcaption></figure>
+  <p>The most important statement checks and reduces the stock together, so two buyers cannot take the last item (<code>server/orders.ts:52</code>):</p>
+  <pre class="wide code">const [product] = await q.query(
+  `UPDATE products SET stock = stock - $2 WHERE id = $1 AND active AND stock &gt;= $2
+   RETURNING id, name, price_paise`,
+  [productId, quantity],
+);</pre>
+  <p>All money is calculated in one small function, in whole paise (<code>server/pricing.ts:4</code>):</p>
+  <pre class="wide code">export function priceOrder(lines: Line[], discountPercent = 0) {
+  const subtotal = lines.reduce((sum, line) =&gt; sum + line.unitPricePaise * line.quantity, 0);
+  const discount = Math.floor((subtotal * discountPercent) / 100);
+  return { subtotal, discount, total: subtotal - discount };
+}</pre>
+
+  <h3>Order status</h3>
+  <figure class="wide"><div class="scroll"><svg viewBox="0 0 940 196" role="img" aria-label="Order statuses. Each move is checked on the server and added to the timeline"><defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs><g class=""><rect x="20" y="20" width="160" height="62" rx="4"/><text class="t" x="100.0" y="44">placed</text><text x="100.0" y="65">stock taken</text></g><path d="M180 51H256" marker-end="url(#a3)"/><g class=""><rect x="260" y="20" width="160" height="62" rx="4"/><text class="t" x="340.0" y="44">confirmed</text><text x="340.0" y="65">accepted</text></g><path d="M420 51H496" marker-end="url(#a3)"/><g class=""><rect x="500" y="20" width="160" height="62" rx="4"/><text class="t" x="580.0" y="44">shipped</text><text x="580.0" y="65">on its way</text></g><path d="M660 51H736" marker-end="url(#a3)"/><g class="hot"><rect x="740" y="20" width="160" height="62" rx="4"/><text class="t" x="820.0" y="44">delivered</text><text x="820.0" y="65">finished</text></g><path class="bad" d="M100 82V140H216" marker-end="url(#a3)"/><path class="bad" d="M340 82V114" marker-end="url(#a3)"/><g class="badbox"><rect x="220" y="118" width="240" height="62" rx="4"/><text class="t" x="340.0" y="142">cancelled</text><text x="340.0" y="163">stock goes back, once</text></g></svg></div><figcaption>Order statuses. Each move is checked on the server and added to the timeline</figcaption></figure>
+  <p>An online order that has not been paid cannot be confirmed.</p>
+
+  <h3>Online payment (optional)</h3>
+  <p>With Razorpay test keys in <code>.env</code>, the server registers the saved total with Razorpay, the customer pays in Razorpay's window, and the server marks the order paid only if the signature is right.</p>
+  
+</section>
+
+<section id="security">
+  <h2>What the browser cannot do</h2>
+  <div class="scroll wide refs"><table>
+    <tr><th>Attempt</th><th>Result</th><th>Where</th></tr>
+    <tr><td>Send a lower price or total</td><td>Unknown fields are dropped. Prices come from the database.</td><td><code>server/routes/orders.ts:16</code></td></tr>
+    <tr><td>Order 0, -1, 1.5 or 1000 items</td><td>400, nothing saved</td><td><code>server/routes/orders.ts:11</code></td></tr>
+    <tr><td>Order an unknown or deactivated product</td><td>409, nothing saved</td><td><code>server/orders.ts:56</code></td></tr>
+    <tr><td>Open admin routes</td><td>401 signed out, 403 for customers</td><td><code>server/routes/admin.ts:34</code></td></tr>
+    <tr><td>Register as an admin</td><td>The role in the request is ignored</td><td><code>server/routes/account.ts:33</code></td></tr>
+    <tr><td>See or pay another person's order</td><td>The user id is part of each query</td><td><code>server/orders.ts:122</code></td></tr>
+    <tr><td>Guess passwords</td><td>30 attempts in 15 minutes, then blocked</td><td><code>server/routes/account.ts:19</code></td></tr>
+    <tr><td>Submit a form from another site</td><td>SameSite cookie, and only JSON is accepted</td><td><code>server/app.ts:36</code></td></tr>
   </table></div>
 </section>
 
 <section id="data">
   <h2>Data model</h2>
-  <div class="cards">
-    <div class="card"><h3>users</h3><p>email, password hash, role (customer or admin)</p></div>
-    <div class="card"><h3>sessions</h3><p>hash of the sign-in token, user, expiry</p></div>
-    <div class="card"><h3>products</h3><p>name, price in paise, stock, category, image, active</p></div>
-    <div class="card"><h3>orders</h3><p>user, request id, status, address, totals, code, payment</p></div>
-    <div class="card"><h3>order_items</h3><p>order, product, name and price copied at purchase, quantity</p></div>
-    <div class="card"><h3>order_events</h3><p>order, status, time (the timeline)</p></div>
-    <div class="card"><h3>discount_codes</h3><p>code, percent, minimum order, active</p></div>
-  </div>
-  <p>A user has many sessions and orders. An order has many items and events. Each item points to a product.</p>
+  <figure class="wide"><div class="scroll"><svg viewBox="0 0 940 390" role="img" aria-label="Seven tables. Arrows run from one row to the many rows that belong to it"><defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs><g class="tbl"><rect x="20" y="20" width="196" height="110" rx="4"/><path d="M20 48H216"/><text class="t" x="118.0" y="40">users</text><text class="l" x="32" y="66">id</text><text class="l" x="32" y="85">email, unique</text><text class="l" x="32" y="104">password_hash</text><text class="l" x="32" y="123">role</text></g><g class="tbl"><rect x="20" y="230" width="196" height="91" rx="4"/><path d="M20 258H216"/><text class="t" x="118.0" y="250">sessions</text><text class="l" x="32" y="276">token_hash</text><text class="l" x="32" y="295">user_id</text><text class="l" x="32" y="314">expires_at</text></g><g class="tbl hot"><rect x="372" y="20" width="196" height="167" rx="4"/><path d="M372 48H568"/><text class="t" x="470.0" y="40">orders</text><text class="l" x="384" y="66">id, user_id</text><text class="l" x="384" y="85">request_id</text><text class="l" x="384" y="104">status</text><text class="l" x="384" y="123">delivery details</text><text class="l" x="384" y="142">subtotal, discount, total</text><text class="l" x="384" y="161">discount_code</text><text class="l" x="384" y="180">payment details</text></g><g class="tbl"><rect x="724" y="20" width="196" height="110" rx="4"/><path d="M724 48H920"/><text class="t" x="822.0" y="40">order_items</text><text class="l" x="736" y="66">order_id, product_id</text><text class="l" x="736" y="85">product_name (copy)</text><text class="l" x="736" y="104">unit_price_paise (copy)</text><text class="l" x="736" y="123">quantity</text></g><g class="tbl"><rect x="724" y="215" width="196" height="110" rx="4"/><path d="M724 243H920"/><text class="t" x="822.0" y="235">products</text><text class="l" x="736" y="261">name, category, image</text><text class="l" x="736" y="280">price_paise, mrp_paise</text><text class="l" x="736" y="299">stock, active</text><text class="l" x="736" y="318">rating (sample)</text></g><g class="tbl"><rect x="372" y="262" width="196" height="91" rx="4"/><path d="M372 290H568"/><text class="t" x="470.0" y="282">discount_codes</text><text class="l" x="384" y="308">code, percent</text><text class="l" x="384" y="327">min_subtotal_paise</text><text class="l" x="384" y="346">active</text></g><g class="tbl"><rect x="588" y="262" width="124" height="72" rx="4"/><path d="M588 290H712"/><text class="t" x="650.0" y="282">order_events</text><text class="l" x="600" y="308">order_id, status</text><text class="l" x="600" y="327">created_at</text></g><path d="M118 130V226" marker-end="url(#a4)"/><path d="M216 75H368" marker-end="url(#a4)"/><path d="M568 75H720" marker-end="url(#a4)"/><path d="M822 215V134" marker-end="url(#a4)"/><path d="M440 262V191" marker-end="url(#a4)"/><path d="M540 187V226H650V258" marker-end="url(#a4)"/></svg></div><figcaption>Seven tables. Arrows run from one row to the many rows that belong to it</figcaption></figure>
+  <p>The full definition is in <code>server/schema.sql</code>. Order items copy the product name and price, so editing a product never rewrites an old order.</p>
 </section>
 
-<section id="demo">
-  <h2>Five-minute demo path</h2>
+<section id="reqs">
+  <h2>Requirements</h2>
+  <div class="scroll wide refs"><table>
+    <tr><th>Asked for</th><th>In the store</th><th>In the code</th></tr>
+    <tr><td>Products with images, descriptions, prices, categories</td><td>Shop, product page</td><td><code>web/src/pages/Shop.tsx:45</code></td></tr>
+    <tr><td>Search, category filter, details page</td><td>Header, filters, product page</td><td><code>server/routes/catalog.ts:15</code></td></tr>
+    <tr><td>Cart with quantities and correct totals</td><td>Cart</td><td><code>web/src/store.tsx:39</code></td></tr>
+    <tr><td>Checkout validates customer details</td><td>Delivery details</td><td><code>server/routes/orders.ts:22</code></td></tr>
+    <tr><td>Checkout creates an order with its lines</td><td>Place order</td><td><code>server/orders.ts:33</code></td></tr>
+    <tr><td>Order history and status</td><td>My orders</td><td><code>web/src/pages/Orders.tsx:70</code></td></tr>
+    <tr><td>Admin creates, edits, deactivates products and manages orders</td><td>Admin</td><td><code>server/routes/admin.ts:31</code></td></tr>
+    <tr><td>Admin protected on the server</td><td>403 for customers</td><td><code>server/auth.ts:82</code></td></tr>
+    <tr><td>Client quantities, prices and ids not trusted</td><td>See the table above</td><td><code>test/api.test.ts:72</code></td></tr>
+    <tr><td>Bonus: inventory and low-stock alerts</td><td>Working</td><td><code>server/routes/admin.ts:28</code></td></tr>
+    <tr><td>Bonus: status timeline</td><td>Working</td><td><code>web/src/pages/Orders.tsx:22</code></td></tr>
+    <tr><td>Bonus: discount codes checked on the server</td><td>Working</td><td><code>server/orders.ts:24</code></td></tr>
+    <tr><td>Bonus: payment sandbox</td><td><b>Needs test keys.</b> Tested with a stand-in only.</td><td><code>server/payments.ts:63</code></td></tr>
+  </table></div>
+</section>
+
+<section id="code">
+  <h2>Code tour</h2>
+  <p>Read the files in this order. It follows one order from the button to the database.</p>
   <ol>
-    <li>Shop: search "lamp", pick a category, sort by price.</li>
-    <li>Open a product, add it to the cart, add one or two more items.</li>
-    <li>Cart: change a quantity and show the totals follow. Create an account.</li>
-    <li>Fill delivery details, apply <code>WELCOME10</code>, place the order.</li>
-    <li>My orders: show the timeline.</li>
-    <li>Sign in as admin: dashboard totals and low-stock alert, then mark the order confirmed.</li>
-    <li>Products: edit one, deactivate one, show it leaves the shop.</li>
-    <li>Discounts: create a code, use it, switch it off.</li>
-    <li>Security: signed in as a customer, open <code>/api/admin/orders</code> and show the refusal.</li>
+    <li><code>web/src/pages/Cart.tsx:70</code>: what the browser sends.</li>
+    <li><code>server/app.ts:14</code>: headers, JSON only, routes, errors.</li>
+    <li><code>server/routes/orders.ts:54</code>: sign-in and validation.</li>
+    <li><code>server/orders.ts:33</code>: the transaction.</li>
+    <li><code>server/pricing.ts:4</code>: the arithmetic.</li>
+    <li><code>server/orders.ts:95</code>: status rules and returning stock.</li>
+    <li><code>server/auth.ts:82</code>: who may do what.</li>
+    <li><code>test/api.test.ts:60</code>: 18 tests that prove the rules above.</li>
   </ol>
 </section>
 
-<section id="screens">
-  <h2>Screens</h2>
-  <div class="shots">
-    <figure><img src="screenshots/1-shop.jpg" alt="Shop"><figcaption>Shop</figcaption></figure>
-    <figure><img src="screenshots/8-product.jpg" alt="Product page"><figcaption>Product page</figcaption></figure>
-    <figure><img src="screenshots/2-checkout.jpg" alt="Checkout"><figcaption>Cart and checkout</figcaption></figure>
-    <figure><img src="screenshots/3-order.jpg" alt="Order timeline"><figcaption>Order timeline</figcaption></figure>
-    <figure><img src="screenshots/4-admin-orders.jpg" alt="Admin orders"><figcaption>Admin: orders and alerts</figcaption></figure>
-    <figure><img src="screenshots/5-admin-products.jpg" alt="Admin products"><figcaption>Admin: products</figcaption></figure>
-    <figure><img src="screenshots/7-admin-discounts.jpg" alt="Admin discounts"><figcaption>Admin: discount codes</figcaption></figure>
-  </div>
+<section id="change">
+  <h2>Change it live</h2>
+  <p>Use two terminals. The API restarts and the page reloads when you save.</p>
+  <pre>npm run dev         # API, on the PORT in .env
+npm run dev:web     # screens, on http://localhost:5173</pre>
+  <div class="scroll wide refs"><table>
+    <tr><th>Change</th><th>How</th></tr>
+    <tr><td>Add "Name A to Z" sorting</td><td class="how">In <code>web/src/pages/Shop.tsx:66</code> add <code>name: (a, b) =&gt; a.name.localeCompare(b.name),</code> then add <code>&lt;option value="name"&gt;Name A to Z&lt;/option&gt;</code> at <code>web/src/pages/Shop.tsx:165</code>.</td></tr>
+    <tr><td>Alert at 15 left, not 5</td><td class="how">Change <code>server/routes/admin.ts:28</code>. Refresh admin: headphones and lamp join the alert.</td></tr>
+    <tr><td>Allow cancelling a shipped order</td><td class="how">At <code>server/orders.ts:18</code> use <code>['delivered', 'cancelled']</code>. The admin button appears by itself and stock still comes back.</td></tr>
+    <tr><td>At most 10 of one product</td><td class="how">Change 20 to 10 at <code>server/routes/orders.ts:11</code> and <code>web/src/store.tsx:7</code>. One test orders 20 and now fails, which shows the tests are watching. Change its 20 to 10.</td></tr>
+  </table></div>
+  <p>Then check it, and build again for the normal server:</p>
+  <pre>npm test
+npm run typecheck
+npm run build</pre>
+</section>
+
+<section id="help">
+  <h2>If something goes wrong</h2>
+  <div class="scroll"><table>
+    <tr><th>What you see</th><th>What to do</th></tr>
+    <tr><td><code>EADDRINUSE</code></td><td>The port is taken. Stop the other server or change <code>PORT</code> in <code>.env</code>.</td></tr>
+    <tr><td>"Cannot GET /"</td><td>The screens are not built. Run <code>npm run build</code> and start again.</td></tr>
+    <tr><td>Screen changes do not show</td><td>Run <code>npm run build</code> and refresh, or use <code>npm run dev:web</code>.</td></tr>
+    <tr><td>Admin sign-in fails</td><td>The admin is created once, from the <code>.env</code> of that first start. Changing the password there later has no effect. Start fresh to apply it.</td></tr>
+    <tr><td>"Too many attempts"</td><td>Restart the server. The count is kept in memory.</td></tr>
+    <tr><td>Strange database errors</td><td>Two servers must not share one <code>data</code> folder. Stop one of them.</td></tr>
+    <tr><td>"Prices have changed"</td><td>Expected: the price changed while the cart was open. Check the new total and order again.</td></tr>
+    <tr><td>"Something went wrong"</td><td>The details are in the server's terminal, never in the browser.</td></tr>
+  </table></div>
 </section>
 
 <section id="limits">
-  <h2>Known limits and next steps</h2>
-  <div class="note">
-    <ul>
-      <li>Online payment has not been run against Razorpay. There are no refunds or payment webhooks, so a payment made just as the window closes would stay "pending".</li>
-      <li>Unpaid online orders hold their stock until an admin cancels them.</li>
-      <li>Tested on the embedded database only; no automated browser tests.</li>
-      <li>No email, password reset, pagination or image upload.</li>
-      <li>Ratings, review counts, list prices and delivery times are sample text; customers cannot leave reviews.</li>
-    </ul>
-  </div>
+  <h2>Known limits</h2>
+  <ul><li>Razorpay has been tested with a stand-in gateway only, not against Razorpay itself. There are no refunds or payment webhooks.</li><li>Unpaid online orders hold their stock until an admin cancels them.</li><li>Tested on the embedded database only. The API has automated tests; the screens were checked by driving a browser.</li><li>No email, password reset, pagination or image upload.</li><li>Ratings, review counts, list prices, "delivery tomorrow" and "delivering to Mumbai" are sample content. Customers cannot leave reviews.</li></ul>
 </section>
+
 </main>
 </body>
 </html>

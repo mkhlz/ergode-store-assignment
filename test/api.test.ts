@@ -91,6 +91,16 @@ test('bad quantities, unknown products and bad details are rejected', async () =
   assert.equal((await call('POST', '/orders', bad)).status, 400);
 });
 
+test('an order is refused when the total shown to the customer is out of date', async () => {
+  const call = await customer();
+  const before = await stockOf(2);
+  const [{ price_paise: price }] = await db.query('SELECT price_paise FROM products WHERE id = 2');
+  const buy = (shownTotalPaise: number) => call('POST', '/orders', order([{ productId: 2, quantity: 1 }], { shownTotalPaise }));
+  assert.equal((await buy(price - 100)).status, 409);
+  assert.equal(await stockOf(2), before);
+  assert.equal((await buy(price)).status, 201);
+});
+
 test('a failed checkout changes no stock', async () => {
   const call = await customer();
   const before = await stockOf(2);

@@ -1,16 +1,34 @@
 {
-  "name": "ergode-store",
+  "name": "ergode-store-assignment",
   "version": "1.0.0",
+  "description": "Small e-commerce store with an admin dashboard: React, Express and PostgreSQL, with server-priced checkout.",
+  "keywords": [
+    "ecommerce",
+    "admin-dashboard",
+    "react",
+    "express",
+    "typescript",
+    "postgresql",
+    "pglite",
+    "vite",
+    "zod"
+  ],
+  "author": "Mikhil Mistry (https://mkhlz.net)",
+  "homepage": "https://github.com/mkhlz/ergode-store-assignment#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mkhlz/ergode-store-assignment.git"
+  },
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node --watch server/index.ts",
+    "dev": "node --watch --env-file-if-exists=.env server/index.ts",
     "dev:web": "vite",
     "build": "vite build",
-    "start": "node server/index.ts",
+    "start": "node --env-file-if-exists=.env server/index.ts",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
